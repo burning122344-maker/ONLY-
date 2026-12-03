@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>기밀 관찰 기록: 의공사(醫工師) — 관찰학자 베라 반스</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: JetBrains Mono, Noto Serif KR, Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,800;1,400&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'monospace'],
+            serif: ['"Noto Serif KR"', 'serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            terminal: {
+              bg: '#090b0f',
+              paper: '#10141d',
+              card: '#161b26',
+              border: '#262f40',
+              accent: '#d97706',
+              danger: '#dc2626',
+              variant: '#06b6d4',
+            },
+            paper: {
+              bg: '#e5e0d5',
+              sheet: '#f4f0e6',
+              card: '#eae4d7',
+              border: '#c7beae',
+              ink: '#1c1917',
+              muted: '#57534e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 20, 30, 0.4); }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d97706; }
+
+    .scanlines {
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.18) 50%, rgba(0,0,0,0.18));
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+    .paper-texture {
+      background-image: radial-gradient(rgba(120, 113, 108, 0.08) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    .vignette {
+      box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    /* 검열 블록 (███) 영구 잠금 스타일 */
+    .redacted-block {
+      position: relative;
+      display: inline-block;
+      background-color: #1e293b;
+      color: #1e293b;
+      padding: 0 6px;
+      border-radius: 2px;
+      cursor: not-allowed;
+      transition: all 0.2s ease;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      user-select: none;
+    }
+    .dark .redacted-block { background-color: #cbd5e1; color: #cbd5e1; }
+    .redacted-block:hover { border-color: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.45); }
+
+    @keyframes access-denied-shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+    .denied-shake {
+      animation: access-denied-shake 0.35s ease-in-out;
+      border-color: #ef4444 !important;
+      color: #ef4444 !important;
+    }
+
+    @keyframes glitch-skew {
+      0% { transform: skew(0deg); }
+      20% { transform: skew(-4deg); }
+      40% { transform: skew(3deg); }
+      60% { transform: skew(-1deg); }
+      80% { transform: skew(2deg); }
+      100% { transform: skew(0deg); }
+    }
+    .glitch-hover:hover { animation: glitch-skew 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite; }
+
+    .doc-section {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .doc-section.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes neural-pulse {
+      0%, 100% { stroke-opacity: 0.4; }
+      50% { stroke-opacity: 1; }
+    }
+    .neural-line { animation: neural-pulse 2.2s infinite ease-in-out; }
+
+    .classified-stamp {
+      border: 2px solid currentColor;
+      transform: rotate(-2deg);
+      letter-spacing: 0.08em;
+    }
+
+    .click-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217,119,6,0.5) 0%, rgba(217,119,6,0) 70%);
+      transform: scale(0);
+      animation: ripple-effect 0.55s linear forwards;
+      pointer-events: none;
+      z-index: 99;
+    }
+    @keyframes ripple-effect {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .doc-section { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-paper-bg text-paper-ink dark:bg-terminal-bg dark:text-slate-200 font-serif antialiased selection:bg-amber-600 selection:text-white transition-colors duration-300 overflow-x-hidden">
+
+  <!-- CRT 스캔라인 및 비네팅 오버레이 -->
+  <div class="fixed inset-0 scanlines opacity-40 dark:opacity-100 z-40 pointer-events-none no-print"></div>
+  <div class="fixed inset-0 vignette hidden dark:block z-40 pointer-events-none no-print"></div>
+
+  <!-- 초기 진입 기밀 문서 복호화 인트로 오버레이 -->
+  <div id="decryption-overlay" class="fixed inset-0 z-50 bg-[#06080b] text-amber-500 font-mono flex flex-col items-center justify-center p-6 transition-opacity duration-700 no-print">
+    <div class="max-w-lg w-full border border-amber-500/40 bg-[#0c1017] p-6 sm:p-8 rounded shadow-2xl relative overflow-hidden">
+      <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-3 mb-5">
+        <span>ARCHIVE TERMINAL // SEC-LVL-4</span>
+        <span class="text-red-500 animate-pulse">● ENCRYPTED</span>
+      </div>
+
+      <div class="space-y-3 mb-6">
+        <div class="text-xs text-amber-400/80">TARGET FILE: <span class="text-slate-200">OBS_LOG_UIGONGSA_VB.DOC</span></div>
+        <div class="text-lg sm:text-xl font-bold tracking-wider text-white" id="decrypt-title">기밀 관찰 기록 복호화 중...</div>
+        <div class="text-xs text-slate-400 h-14 overflow-hidden leading-relaxed" id="decrypt-console">
+          > 외부 세계 직업군 조사 아카이브 연결 중...<br>
+          > 작성자 서명 검증: Vera Barnes [인증됨]<br>
+          > 3초 신경 접합 임계 프로토콜 동기화 중...
+        </div>
+      </div>
+
+      <div class="w-full bg-slate-900 h-2 rounded overflow-hidden border border-slate-700 mb-3">
+        <div id="decrypt-bar" class="bg-amber-500 h-full w-0 transition-all duration-75"></div>
+      </div>
+      <div class="flex justify-between items-center text-xs text-slate-400">
+        <span id="decrypt-percent" class="font-bold text-amber-400">0%</span>
+        <button type="button" id="skip-intro-btn" onclick="soundFx.click(); dismissIntroOverlay(true);" class="px-3.5 py-2 bg-amber-600/20 hover:bg-amber-600 hover:text-white text-amber-300 font-bold rounded border border-amber-500/60 transition-colors cursor-pointer shadow-lg glitch-hover">
+          SKIP DECRYPTION [ESC]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 고정 아카이브 헤더 -->
+  <header class="sticky top-0 z-30 bg-paper-sheet/95 dark:bg-terminal-paper/95 backdrop-blur-md border-b border-paper-border dark:border-terminal-border transition-colors duration-300 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <button id="mobile-toc-toggle" aria-label="목차 열기" onclick="soundFx.click()" class="lg:hidden p-2 rounded border border-paper-border dark:border-slate-700 hover:bg-amber-500/10 text-amber-700 dark:text-amber-400 cursor-pointer">
+          <i class="fa-solid fa-bars-staggered"></i>
+        </button>
+        <div class="flex items-center gap-2 font-mono text-xs sm:text-sm">
+          <span class="px-2 py-0.5 bg-red-600/15 text-red-700 dark:text-red-400 border border-red-600/40 rounded font-bold">CLASSIFIED</span>
+          <span class="hidden sm:inline text-slate-500 dark:text-slate-400">DOC-ID:</span>
+          <span class="font-semibold tracking-tight">MED-TECH-醫工師-04</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 font-mono text-xs">
+        <button onclick="soundFx.click(); toggleAmbientBgm();" id="bgm-toggle-btn" title="다크 앰비언트 BGM ON/OFF" class="px-2.5 py-1.5 rounded border border-cyan-600/40 bg-cyan-950/20 text-cyan-800 dark:text-cyan-400 flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-compact-disc text-slate-500" id="bgm-icon"></i>
+          <span id="bgm-label">BGM: OFF</span>
+        </button>
+        <button onclick="soundFx.click(); toggleAudioEngine();" id="audio-toggle-btn" title="효과음 ON/OFF" class="px-2.5 py-1.5 rounded border border-amber-600/40 bg-amber-600/15 text-amber-800 dark:text-amber-400 flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-volume-high" id="audio-icon"></i>
+          <span class="hidden md:inline" id="audio-label">SFX: ON</span>
+        </button>
+        <button id="toggle-redact-btn" onclick="soundFx.click(); triggerAccessDenied(this);" title="최고 보안 등급 잠금 — 열람 불가" class="px-2.5 py-1.5 rounded border border-red-800/40 dark:border-red-500/40 bg-red-950/10 text-red-800 dark:text-red-400 flex items-center gap-1.5 transition cursor-not-allowed">
+          <i class="fa-solid fa-lock" id="redact-icon"></i>
+          <span class="hidden md:inline" id="redact-label">기밀 잠금 (해제 불가)</span>
+        </button>
+        <button id="theme-toggle-btn" onclick="soundFx.terminalSwitch(); toggleTheme();" title="다크 터미널 / 라이트 서류 모드 전환" class="px-2.5 py-1.5 rounded border border-paper-border dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+          <i class="fa-solid fa-moon inline dark:hidden text-slate-700"></i>
+          <span class="hidden sm:inline" id="theme-label">종이 서류 모드</span>
+        </button>
+        <button onclick="soundFx.click(); window.print();" title="보고서 인쇄" class="hidden sm:flex px-2.5 py-1.5 rounded border border-paper-border dark:border-slate-700 hover:border-slate-500 text-slate-700 dark:text-slate-300 items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-print"></i>
+        </button>
+      </div>
+    </div>
+    <div class="w-full h-1 bg-paper-border/50 dark:bg-slate-800">
+      <div id="reading-progress" class="h-full bg-amber-600 dark:bg-amber-500 w-0 transition-all duration-100"></div>
+    </div>
+  </header>
+
+  <!-- 모바일 드로어 목차 오버레이 -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-xs no-print"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-paper-sheet dark:bg-terminal-paper border-r border-paper-border dark:border-terminal-border z-50 transform -translate-x-full transition-transform duration-300 lg:hidden flex flex-col no-print">
+    <div class="p-4 border-b border-paper-border dark:border-terminal-border flex items-center justify-between font-mono text-xs">
+      <span class="font-bold text-amber-700 dark:text-amber-400">ARCHIVE INDEX // 목차</span>
+      <button id="mobile-toc-close" onclick="soundFx.click(); closeMobileDrawer();" class="p-2 text-slate-500 hover:text-red-500 cursor-pointer">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+    <nav id="mobile-toc-nav" class="flex-1 overflow-y-auto p-3 space-y-1 font-sans text-xs"></nav>
+  </aside>
+
+  <!-- 메인 레이아웃 컨테이너 -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col lg:flex-row gap-8">
+    <aside class="hidden lg:block w-72 shrink-0 no-print">
+      <div class="sticky top-20 bg-paper-sheet/90 dark:bg-terminal-paper/90 border border-paper-border dark:border-terminal-border rounded-md p-4 shadow-lg backdrop-blur-xs">
+        <div class="flex items-center justify-between border-b border-paper-border dark:border-slate-800 pb-2.5 mb-3 font-mono text-xs">
+          <span class="font-bold tracking-wider text-amber-800 dark:text-amber-400">DOCUMENT INDEX</span>
+          <span id="toc-percent-badge" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[11px]">0%</span>
+        </div>
+        <nav id="desktop-toc-nav" class="space-y-1 max-h-[calc(100vh-12rem)] overflow-y-auto pr-1 font-sans text-xs"></nav>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0">
+      <article class="bg-paper-sheet dark:bg-terminal-paper paper-texture border border-paper-border dark:border-terminal-border rounded-md shadow-2xl p-6 sm:p-10 md:p-14 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-paper-ink/80 dark:border-slate-600 pb-6 mb-8 relative">
+          <div>
+            <div class="font-mono text-xs tracking-widest uppercase text-amber-800 dark:text-amber-400 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-folder-open"></i>
+              <span>EXTERNAL WORLD OBSERVATION ARCHIVE</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-paper-ink dark:text-white mb-2">
+              의공사(醫工師)
+            </h1>
+            <p class="text-sm sm:text-base font-medium text-paper-muted dark:text-slate-300">
+              기륜을 설치하는 데 있어서 필수적인 이들. 일부 전문 상점과 각 도시의 대기업 의료기관에 배치되어 있다.
+            </p>
+          </div>
+          <div class="self-start sm:self-center shrink-0">
+            <div class="classified-stamp px-4 py-2 text-red-700 dark:text-red-500 font-mono font-extrabold text-xs sm:text-sm text-center rounded-xs">
+              TOP SECRET<br>
+              <span class="text-[10px] tracking-normal font-normal">NEURAL INTERFACE SPECIALIST</span>
+            </div>
+          </div>
+        </div>
+
+        <section class="mb-10 bg-paper-card/80 dark:bg-terminal-card/90 border border-paper-border dark:border-terminal-border rounded p-4 sm:p-5 font-mono text-xs sm:text-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-6">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 border-b border-paper-border/60 dark:border-slate-800 pb-2">
+              <span class="text-paper-muted dark:text-slate-400 w-24 shrink-0">작성자:</span>
+              <span class="font-semibold text-paper-ink dark:text-slate-100">관찰학자 베라 반스(Vera Barnes)</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 border-b border-paper-border/60 dark:border-slate-800 pb-2">
+              <span class="text-paper-muted dark:text-slate-400 w-24 shrink-0">소속:</span>
+              <span>
+                <span class="redacted-block" title="최고 보안 등급 잠금 (해제 불가)" onclick="triggerAccessDenied(this)">███</span>
+                <span class="text-[11px] text-red-700 dark:text-red-400 ml-2 no-print">(검열됨 · 해제 불가)</span>
+              </span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 border-b border-paper-border/60 dark:border-slate-800 pb-2 md:border-b-0 md:pb-0">
+              <span class="text-paper-muted dark:text-slate-400 w-24 shrink-0">분류:</span>
+              <span class="text-amber-800 dark:text-amber-400 font-medium">전문 직업군 / 의료 기술 / 신체 개조 / 신경계 접합</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+              <span class="text-paper-muted dark:text-slate-400 w-24 shrink-0">문서 성격:</span>
+              <span class="text-paper-ink dark:text-slate-200">외부 세계 관찰 기록 및 직업군 조사 보고서</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 의공사 수술 시뮬레이터 (3초 신경계 접합 & 장치 유형 진단 터미널) -->
+        <section id="interactive-simulator" class="mb-12 bg-paper-card dark:bg-[#0d111a] border-2 border-amber-700/40 dark:border-amber-500/40 rounded-md p-5 sm:p-6 shadow-inner no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-paper-border dark:border-slate-800 pb-4 mb-5">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-stopwatch"></i>
+                <span>SURGICAL PRECISION TERMINAL // 3초 신경계 접합 및 이식 수술 시뮬레이터</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold font-sans mt-0.5 text-paper-ink dark:text-white">
+                기륜·칩 이식 수술 프로토콜 및 임계 시간(3.00s) 분석
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <!-- 좌측: 의공사의 기륜 손 & 신경 접합 시각화 다이어그램 -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center bg-paper-sheet/70 dark:bg-[#080a0f] border border-paper-border dark:border-slate-800 rounded p-4 relative">
+              <div class="absolute top-2.5 left-3 font-mono text-[10px] text-slate-500">
+                SURGERY MODE // <span id="scan-status-code" class="text-emerald-600 dark:text-emerald-400 font-bold">STANDBY</span>
+              </div>
+              <svg id="surgery-diagram-svg" viewBox="0 0 220 260" class="w-48 h-56 sm:w-52 sm:h-60 overflow-visible">
+                <defs>
+                  <filter id="glow-amber" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+                <!-- 인체/뇌 & 신경망 도식 -->
+                <g stroke="#475569" stroke-width="1.4" fill="rgba(71, 85, 105, 0.08)">
+                  <!-- 두개골/뇌 영역 -->
+                  <path d="M70,58 C70,26 150,26 150,58 C150,82 135,96 110,96 C85,96 70,82 70,58 Z" />
+                  <!-- 척수 및 말초 신경 줄기 -->
+                  <rect x="98" y="96" width="24" height="135" rx="6" />
+                </g>
+
+                <!-- 신경계 활성 경로 -->
+                <g id="nervous-system" stroke="#10b981" stroke-width="2" fill="none" class="neural-line">
+                  <circle id="brain-node" cx="110" cy="56" r="14" fill="rgba(16, 185, 129, 0.2)" />
+                  <line x1="110" y1="70" x2="110" y2="225" stroke-width="2.5" />
+                  <!-- 좌우 신경 접합선 -->
+                  <polyline points="110,120 75,120 52,105" />
+                  <polyline points="110,150 75,150 48,150" />
+                  <polyline points="110,180 75,180 52,195" />
+                  <polyline points="110,120 145,120 168,105" />
+                  <polyline points="110,150 145,150 172,150" />
+                  <polyline points="110,180 145,180 168,195" />
+                </g>
+
+                <!-- 의공사의 정밀 기륜 손 (좌우 집게/프로브 도식) -->
+                <g id="surgeon-hands" stroke="#d97706" stroke-width="2" fill="rgba(217, 119, 6, 0.15)">
+                  <path d="M12,135 L42,145 L48,150 L42,155 L12,165" />
+                  <path d="M208,135 L178,145 L172,150 L178,155 L208,165" />
+                  <circle cx="48" cy="150" r="3.5" fill="#f59e0b" />
+                  <circle cx="172" cy="150" r="3.5" fill="#f59e0b" />
+                </g>
+
+                <!-- 이식 접합 노드 레이어 -->
+                <g id="implant-nodes-layer"></g>
+              </svg>
+
+              <div class="w-full mt-2 pt-2 border-t border-paper-border dark:border-slate-800 flex justify-between font-mono text-[11px] text-slate-500">
+                <span>허용 접합 임계 시간</span>
+                <span id="time-limit-val" class="font-bold text-amber-700 dark:text-amber-400">3.00 초 (절대 제한)</span>
+              </div>
+            </div>
+
+            <!-- 우측: 시술 대상 선택 & 3초 접합 타이머 시뮬레이션 -->
+            <div class="lg:col-span-7 space-y-4 font-sans">
+              <div class="bg-paper-sheet/80 dark:bg-terminal-card border border-paper-border dark:border-slate-800 rounded p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="text-xs sm:text-sm font-bold text-paper-ink dark:text-slate-200">
+                    수술 유형 선택 (기륜 및 칩 분류)
+                  </span>
+                  <span id="surgery-cost-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                    최소 비용: 100만 원 (~$756.43)
+                  </span>
+                </div>
+
+                <!-- 6종 수술 프리셋 버튼 -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-mono text-[11px] mb-3">
+                  <button type="button" onclick="soundFx.click(); selectSurgeryType('daily_girun', this)" class="surg-btn active px-2.5 py-2 rounded bg-amber-600 text-white font-bold border border-amber-500 transition cursor-pointer text-left">
+                    1. 일상용 기륜
+                  </button>
+                  <button type="button" onclick="soundFx.click(); selectSurgeryType('info_girun', this)" class="surg-btn px-2.5 py-2 rounded bg-slate-200 dark:bg-slate-800 hover:bg-amber-500/20 border border-transparent transition cursor-pointer text-left">
+                    2. 정보용 기륜
+                  </button>
+                  <button type="button" onclick="soundFx.click(); selectSurgeryType('combat_girun', this)" class="surg-btn px-2.5 py-2 rounded bg-slate-200 dark:bg-slate-800 hover:bg-red-500/20 border border-transparent transition cursor-pointer text-left">
+                    3. 전투용 기륜
+                  </button>
+                  <button type="button" onclick="soundFx.click(); selectSurgeryType('overlay_girun', this)" class="surg-btn px-2.5 py-2 rounded bg-slate-200 dark:bg-slate-800 hover:bg-emerald-500/20 border border-transparent transition cursor-pointer text-left">
+                    4. 덮어씌우기형
+                  </button>
+                  <button type="button" onclick="soundFx.click(); selectSurgeryType('info_chip', this)" class="surg-btn px-2.5 py-2 rounded bg-slate-200 dark:bg-slate-800 hover:bg-cyan-500/20 border border-transparent transition cursor-pointer text-left">
+                    5. 정보용 칩 (뇌)
+                  </button>
+                  <button type="button" onclick="soundFx.click(); selectSurgeryType('combat_chip', this)" class="surg-btn px-2.5 py-2 rounded bg-slate-200 dark:bg-slate-800 hover:bg-purple-500/20 border border-transparent transition cursor-pointer text-left">
+                    6. 전투용 칩 (뇌)
+                  </button>
+                </div>
+
+                <!-- 3초 접합 타이머 실행 바 -->
+                <div class="pt-3 border-t border-paper-border/60 dark:border-slate-800">
+                  <div class="flex items-center justify-between font-mono text-xs mb-1.5">
+                    <span class="text-slate-500">신경계 절제 후 접합 경과 시간:</span>
+                    <span id="timer-readout" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">0.00s / 3.00s</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-300 dark:bg-slate-900 rounded overflow-hidden border border-slate-400 dark:border-slate-700 mb-3">
+                    <div id="timer-progress-bar" class="h-full bg-emerald-500 w-0 transition-none"></div>
+                  </div>
+                  <div class="flex flex-wrap gap-2 font-mono text-xs">
+                    <button type="button" onclick="runSurgicalSimulation(true)" class="flex-1 py-2 px-3 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold transition cursor-pointer shadow">
+                      <i class="fa-solid fa-hand-sparkles mr-1"></i> 기륜 손 정밀 접합 (성공)
+                    </button>
+                    <button type="button" onclick="runSurgicalSimulation(false)" class="flex-1 py-2 px-3 rounded bg-red-800/80 hover:bg-red-700 text-white font-bold transition cursor-pointer shadow">
+                      <i class="fa-solid fa-triangle-exclamation mr-1"></i> 1cm 떨림 / 3초 초과 (실패)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 진단 결과 박스 -->
+              <div id="diagnostic-box" class="p-4 rounded border border-emerald-600/40 bg-emerald-950/10 transition-colors duration-300">
+                <div class="flex items-center justify-between mb-1">
+                  <span id="diag-stage-badge" class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    일상용 기륜 — 단일 신경계 접합 (난이도: 하)
+                  </span>
+                  <span id="diag-risk-rate" class="font-mono text-xs text-slate-500">휴식 필요: 불필요</span>
+                </div>
+                <p id="diag-quote" class="text-xs sm:text-sm font-bold text-paper-ink dark:text-white mb-1.5">
+                  "신중히. 정확히. 신속히."
+                </p>
+                <p id="diag-desc" class="text-xs text-paper-muted dark:text-slate-300 leading-relaxed">
+                  상당수의 일상용 기륜은 신경계와 연결해야 하는 부분이 단 하나뿐이라 의공사들이 가장 선호하는 수술입니다. 다만 단일 연결이라도 3초 내에 오차 없이 접합해야 합니다.
+                </p>
+              </div>
+
+              <!-- 실시간 손 떨림 & 신경 접합 오차 파형 -->
+              <div class="bg-paper-sheet/80 dark:bg-[#080a0f] border border-paper-border dark:border-slate-800 rounded p-3">
+                <div class="flex justify-between items-center font-mono text-[10px] text-slate-500 mb-1.5">
+                  <span>SURGEON HAND STABILITY // 의공사 손 미세 진동 및 신경 동기화 파형</span>
+                  <span id="wave-hz-label" class="text-emerald-500">0.00mm TREMOR // LOCKED</span>
+                </div>
+                <canvas id="neural-wave-canvas" class="w-full h-14 block rounded"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 보고서 원문 콘텐츠 -->
+        <div class="space-y-12 text-[15.5px] sm:text-[16.5px] leading-[1.9] tracking-[-0.01em] text-paper-ink dark:text-slate-200">
+          <!-- Ⅰ. 서론 -->
+          <section id="sec-1" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅰ.</span>
+              <span>서론 — 인간과 기계 사이에 서 있는 사람들</span>
+            </h2>
+            <div class="space-y-4">
+              <p>이 세계에서 기륜을 설치한다는 것은 단순히 기계 장치를 신체에 삽입하는 행위가 아니다.</p>
+              <p>그것은 인간의 신체 일부를 제거하고, 그 자리에 기계 장치를 설치한 뒤, 인간의 뇌가 그것을 정상적으로 사용할 수 있도록 신경계를 연결하는 일련의 과정이다.</p>
+              <p>겉보기에는 상당히 단순한 설명처럼 들릴 수도 있다.</p>
+              <p>그러나 실제로는 그렇지 않다.</p>
+              <p>이 세계의 기륜은 인간의 뇌가 이질적인 외부 요소로 인식하는 물질이다. 기륜이 신체에 설치되면 뇌는 그것을 본래부터 존재했던 자신의 신체 일부로 받아들이지 않는다. 따라서 기륜을 정상적으로 사용하기 위해서는 기존 신체 조직을 제거하는 것과 동시에, 기륜과 신경계를 연결하는 작업을 매우 신속하고 정확하게 수행해야 한다.</p>
+              <p>그 과정에서 요구되는 기술은 상상을 초월한다.</p>
+              <p>단 1cm의 손가락 움직임조차 허용되지 않으며, 신체 일부를 제거한 순간부터 기륜과 신경계를 연결하기까지 주어진 시간은 고작 <strong class="font-bold text-amber-800 dark:text-amber-400">3초</strong>다.</p>
+              <p>그 3초를 넘기는 순간 환자는 돌이킬 수 없는 고통에 빠질 수 있다.</p>
+              <p>이러한 작업을 수행하는 이들이 바로 <strong class="font-bold text-amber-800 dark:text-amber-400">의공사(醫工師)</strong>다.</p>
+              <p>의공사는 일반적인 의사와는 다르다.</p>
+              <p>그들은 인간의 해부학적 구조와 신경계에 대한 지식뿐만 아니라, 기계 장치의 구조와 작동 원리, 신경계와 기륜 사이의 접합 방식까지 완벽하게 이해해야 한다.</p>
+              <p>무엇보다도 그들에게는 인간의 손으로 수행할 수 있는 작업의 한계를 초월한 수준의 정밀함이 요구된다.</p>
+              <p>이러한 이유로 의공사는 이 세계에서 가장 높은 수준의 숙련도를 요구받는 직업 가운데 하나이며, 그에 걸맞게 상당한 수입을 올린다.</p>
+              <p>흥미로운 사실은 이들이 자신들의 직업을 대체할 수 있는 기계의 등장을 걱정하지 않는다는 점이다.</p>
+              <p>아무리 정교한 기계가 개발되더라도, 기륜과 신경계를 연결하는 과정에서 요구되는 극도로 섬세한 판단과 순간적인 대응을 완벽하게 재현하기는 어렵다는 것이 현지 의공사들의 공통적인 견해다.</p>
+              <p>그렇기에 의공사들은 자신의 직업이 사라질 것이라는 걱정을 거의 하지 않는다.</p>
+              <p>그들은 자신들의 기술이 얼마나 귀중한지 알고 있다.</p>
+              <p>그리고 그 기술에 얼마만큼의 돈을 요구할 수 있는지도 알고 있다.</p>
+            </div>
+          </section>
+
+          <!-- Ⅱ. 의공사의 개념과 직업적 위치 -->
+          <section id="sec-2" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅱ.</span>
+              <span>의공사의 개념과 직업적 위치</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 의공사란 무엇인가?</h3>
+                <div class="space-y-4">
+                  <p>의공사는 기륜과 칩의 설치 및 이식 수술을 전문적으로 수행하는 기술자다.</p>
+                  <p>일반적인 의료 행위와 달리 의공사의 작업은 인간의 신체와 기계 장치를 직접 연결하는 데 중점을 둔다.</p>
+                  <p>그들은 다음과 같은 업무를 담당한다.</p>
+                  <ul class="bg-paper-card/70 dark:bg-terminal-card/80 border-l-4 border-amber-600 p-4 rounded-r space-y-1.5 my-3 text-sm sm:text-[15.5px]">
+                    <li>- 기륜의 설치 및 신경계 접합</li>
+                    <li>- 기존 신체 조직의 제거와 기계 장치의 삽입</li>
+                    <li>- 기륜의 정상적인 작동 여부 확인</li>
+                    <li>- 기륜의 해체 및 제거</li>
+                    <li>- 기륜과 기존 신체 사이의 결합 상태 점검</li>
+                    <li>- 칩의 뇌 이식 수술</li>
+                    <li>- 칩과 뇌의 뉴런 사이의 연결 작업</li>
+                    <li>- 설치된 장치의 이상 여부 및 수술 후 상태 확인</li>
+                  </ul>
+                  <p>이러한 업무를 수행하기 위해서는 상당한 수준의 전문 지식과 실무 경험이 필요하다.</p>
+                  <p>특히 기륜 설치는 단순히 장치를 삽입하는 것으로 끝나지 않는다.</p>
+                  <p>기륜의 종류와 성능에 따라 연결해야 하는 신경의 수와 위치가 달라지며, 연결 과정에서 발생하는 아주 작은 실수조차 환자에게 치명적인 결과를 초래할 수 있다.</p>
+                  <p>따라서 의공사는 자신이 설치하는 기륜의 구조를 정확히 이해하고 있어야 한다.</p>
+                  <p>기륜의 외형과 성능만 알고 있는 것으로는 부족하다.</p>
+                  <p>그것이 인체의 어느 부위에 설치되는지, 어떠한 신경계와 연결되는지, 기존 신체 조직을 어느 정도 제거해야 하는지까지 알고 있어야 한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 근무 장소</h3>
+                <div class="space-y-4">
+                  <p>의공사들은 대개 두 가지 장소에서 근무한다.</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3 font-sans text-sm">
+                    <div class="p-4 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                      <div class="font-mono text-xs text-amber-700 dark:text-amber-400 font-bold mb-1">PRIVATE CLINIC // 개인 전문 상점</div>
+                      <p class="font-semibold">기륜 설치를 전문적으로 취급하는 개인 상점이나 전문 의료 시설</p>
+                      <p class="text-xs text-paper-muted dark:text-slate-400 mt-1">비교적 다양한 고객을 상대하며, 기륜의 종류와 고객의 경제적 여건에 따라 여러 가지 수술을 제공.</p>
+                    </div>
+                    <div class="p-4 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                      <div class="font-mono text-xs text-sky-700 dark:text-sky-400 font-bold mb-1">CORPORATE MEDICAL // 대기업 의료기관</div>
+                      <p class="font-semibold">각 도시의 대기업들이 운영하는 의료기관</p>
+                      <p class="text-xs text-paper-muted dark:text-slate-400 mt-1">많은 설비와 자본을 보유하며, 고성능 전투용 기륜 다수 설치 및 기업 전투원·고위 인사의 개조를 담당.</p>
+                    </div>
+                  </div>
+                  <p>대기업 의료기관은 일반적인 전문 상점보다 훨씬 많은 설비와 자본을 보유하고 있을 가능성이 높다.</p>
+                  <p>고성능 기륜이나 복잡한 수술을 필요로 하는 고객을 상대할 수 있으며, 기업에 소속된 전투원이나 고위 인사들의 신체 개조를 담당하기도 한다.</p>
+                  <p>특히 기업 소속 의공사들은 일반적인 고객보다 훨씬 까다로운 수술을 맡는 경우가 많다.</p>
+                  <p>고성능 전투용 기륜을 다수 설치하거나, 기존에 설치된 여러 기륜과 새로운 기륜을 연계하는 작업이 대표적이다.</p>
+                  <p>물론 모든 의공사가 대기업에 소속되어 있는 것은 아니다.</p>
+                  <p>개인적으로 활동하는 의공사들도 존재하며, 오히려 이들 중에는 대기업 소속 의공사보다 훨씬 뛰어난 실력을 가진 이들도 있다고 한다.</p>
+                  <p>결국 의공사의 실력을 결정하는 것은 소속이나 근무 장소가 아니라 수술을 수행하는 능력이다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 수입과 경제적 지위</h3>
+                <div class="space-y-4">
+                  <p>의공사는 이 세계에서 가장 높은 수입을 올리는 직업군 가운데 하나다.</p>
+                  <p>가장 저렴한 기륜을 설치하는 경우에도 최소 백만 원, 약 756.43달러의 비용이 요구된다.</p>
+                  <p>이는 어디까지나 가장 싸구려 기륜의 설치 비용이다.</p>
+                  <p>기륜의 성능이 높아지거나 설치 과정이 복잡해질수록 비용은 더욱 증가한다.</p>
+                  <p>의공사들은 대개 기륜 자체의 성능을 기준으로 설치 비용을 책정한다.</p>
+                  <p>따라서 동일한 종류의 기륜이라도 설치하는 의공사에 따라 비용이 달라질 수 있다.</p>
+                  <p>특히 실력이 뛰어난 의공사들은 상당한 금액을 요구한다.</p>
+                  <p>고객 입장에서는 비싼 돈을 지불하더라도 수술 실패로 인해 평생을 고통 속에서 보내는 것보다는 낫기 때문이다.</p>
+                  <p>흥미롭게도 의공사들은 자신들의 직업이 기계에 대체될 가능성을 거의 걱정하지 않는다.</p>
+                  <p>기계가 아무리 발전하더라도 자신들이 수행하는 작업의 정밀함을 완벽히 재현할 수 없다는 믿음이 강하다.</p>
+                  <p>실제로 기륜 설치는 단순한 반복 작업이 아니다.</p>
+                  <p>환자의 신체 구조와 기륜의 종류에 따라 수술 과정에서 즉각적인 판단을 내려야 하며, 정해진 시간 안에 모든 작업을 정확히 끝내야 한다.</p>
+                  <p>이러한 특성은 의공사라는 직업의 가치를 더욱 높여 준다.</p>
+                  <p>나는 이 세계에서 의공사가 얼마나 귀한 존재인지 이해할 수 있었다.</p>
+                  <p>그들은 인간의 육체를 기계로 바꾸는 데 필요한 사람들이다.</p>
+                  <p>그리고 그 작업을 수행할 수 있는 사람은 극히 제한되어 있다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅲ. 의공사의 신체 -->
+          <section id="sec-3" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅲ.</span>
+              <span>의공사의 신체 — 정밀함을 얻기 위해 손을 버린 사람들</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 의공사들의 손은 왜 기륜인가?</h3>
+                <div class="space-y-4">
+                  <p>의공사들의 가장 두드러지는 공통점은 손이다.</p>
+                  <p>정확히 말하자면, 그들의 손은 대부분 기륜으로 대체되어 있다.</p>
+                  <p>이것은 단순한 취향이나 직업적 상징이 아니다.</p>
+                  <p>의공사들이 수행하는 수술은 극도로 섬세한 작업을 요구한다.</p>
+                  <p>기륜과 신경계를 연결하는 과정에서 1cm를 움직이는 손가락의 미세한 떨림조차 허용되지 않는다.</p>
+                  <p>일반적인 인간의 손은 아무리 훈련하더라도 완벽하게 정지된 상태를 유지할 수 없다.</p>
+                  <p>심장 박동과 혈류, 근육의 피로, 신경계의 반응, 심지어 호흡에 의해서도 미세한 움직임이 발생하기 때문이다.</p>
+                  <p>이러한 작은 움직임은 일반적인 작업에서는 문제가 되지 않을 수 있다.</p>
+                  <p>그러나 의공사에게는 치명적인 문제가 된다.</p>
+                  <p>그렇기에 대부분의 의공사들은 자신의 손을 기륜으로 대체한다.</p>
+                  <p>기륜으로 된 손은 인간의 손보다 훨씬 정밀한 움직임을 수행할 수 있으며, 의공사가 요구하는 수준의 세밀한 조작을 가능하게 한다.</p>
+                  <p>이는 상당히 역설적인 모습이다.</p>
+                  <p>다른 사람의 신체를 기륜으로 바꾸는 의공사들이 정작 자신의 손부터 기륜으로 대체하고 있는 것이다.</p>
+                  <p>그들은 자신이 수행하는 작업의 위험성을 누구보다 잘 알고 있다.</p>
+                  <p>그리고 그 위험성을 줄이기 위해 자신의 신체를 먼저 개조한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 손 이외의 신체</h3>
+                <div class="space-y-4">
+                  <p>그러나 의공사라고 해서 자신의 몸 전체를 기륜으로 대체하는 것은 아니다.</p>
+                  <p>현지에서 확인한 의공사들의 특징은 손 전체를 기륜으로 대체하는 경우가 많다는 것이며, 그 외의 신체 부위는 대체로 인간의 육체를 유지한다는 것이다.</p>
+                  <p>이는 기륜을 많이 설치하는 것이 반드시 유리하지 않다는 사실을 의공사들이 누구보다 잘 알고 있기 때문일 것이다.</p>
+                  <p>기륜은 인간의 신체를 강화하는 기술이지만, 동시에 기륜광증이라는 치명적인 위험을 수반한다.</p>
+                  <p>의공사들은 기륜 설치 과정에서 발생하는 위험뿐만 아니라, 기륜이 인체에 장기적으로 미치는 영향까지 잘 알고 있다.</p>
+                  <p>따라서 자신의 직업에 필요한 최소한의 신체 개조만을 수행하는 것이 합리적이라고 판단하는 듯하다.</p>
+                  <p>물론 예외적인 의공사들이 존재할 가능성은 있다.</p>
+                  <p>그러나 일반적으로 의공사들은 자신의 손을 정밀한 기륜으로 대체하는 것만으로도 충분한 직업적 이점을 얻을 수 있다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 의공사의 손이 갖추어야 할 조건</h3>
+                <div class="space-y-4">
+                  <p>의공사의 손은 단순히 힘이 강하거나 움직임이 빠르다고 해서 좋은 것이 아니다.</p>
+                  <p>그들에게 필요한 것은 정확성, 안정성, 신속성이다.</p>
+                  <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3 font-sans text-sm">
+                    <li class="p-3.5 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                      <strong class="text-amber-800 dark:text-amber-400 font-mono block mb-1">01. 정확성 (ACCURACY)</strong>
+                      기륜과 신경계가 연결되어야 할 위치를 오차 없이 찾아내야 한다.
+                    </li>
+                    <li class="p-3.5 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                      <strong class="text-amber-800 dark:text-amber-400 font-mono block mb-1">02. 안정성 (STABILITY)</strong>
+                      수술 도중 손의 움직임이 흔들리지 않아야 한다.
+                    </li>
+                    <li class="p-3.5 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                      <strong class="text-amber-800 dark:text-amber-400 font-mono block mb-1">03. 신속성 (SPEED)</strong>
+                      제한된 시간 안에 필요한 작업을 끝내야 한다.
+                    </li>
+                    <li class="p-3.5 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                      <strong class="text-amber-800 dark:text-amber-400 font-mono block mb-1">04. 정밀 제어 (MICRO-CONTROL)</strong>
+                      극히 작은 움직임을 의도한 만큼만 수행할 수 있어야 한다.
+                    </li>
+                  </ul>
+                  <p>이 네 가지 요소가 동시에 충족되어야 한다.</p>
+                  <p>특히 신속성과 정확성은 서로 상충할 가능성이 있다.</p>
+                  <p>빠르게 움직이면 실수할 가능성이 높아지고, 정확성을 높이기 위해 지나치게 신중해지면 제한된 시간을 넘길 수 있기 때문이다.</p>
+                  <p>의공사들은 이러한 모순을 극복해야 한다.</p>
+                  <p>그들의 손은 단순한 기계 부품이 아니다.</p>
+                  <p>수술 대상의 미래를 결정하는 가장 중요한 도구다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅳ. 기륜 설치 수술 — 3초의 절대적인 제한 -->
+          <section id="sec-4" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅳ.</span>
+              <span>기륜 설치 수술 — 3초의 절대적인 제한</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 신경계와 기륜의 연결</h3>
+                <div class="space-y-4">
+                  <p>기륜 설치에서 가장 중요한 작업은 신경계와 기륜을 연결하는 것이다.</p>
+                  <p>이 세계의 뇌는 기륜을 이질적인 외부 요소로 간주한다.</p>
+                  <p>따라서 기륜을 설치할 때에는 기존 신체 조직을 제거하고, 그 자리에 기륜을 설치하는 동시에 신경계와 연결해야 한다.</p>
+                  <p>문제는 이 과정에서 주어진 시간이 지나치게 짧다는 것이다.</p>
+                  <p>기존 신체 일부를 제거한 순간부터 3초가 흐르기 전에 기륜과 신경계를 연결해야 한다.</p>
+                  <blockquote class="my-4 p-4 bg-red-950/15 dark:bg-red-950/30 border-l-4 border-red-600 font-bold text-red-900 dark:text-red-300 rounded-r">
+                    3초. 이것이 일반적인 기륜 설치에서 요구되는 시간이다. 이 시간을 넘기면 수술 대상은 극심한 고통에 빠질 수 있다.
+                  </blockquote>
+                  <p>그 고통은 단순히 수술 부위에서 발생하는 통증에 그치지 않는다.</p>
+                  <p>환자는 정상적인 정신 상태를 유지하지 못할 정도의 고통에 시달리게 되며, 경우에 따라 최소 5년 동안 제대로 된 생활을 하지 못하는 폐인이 될 수 있다.</p>
+                  <p>이러한 후유증은 의공사의 실수에서 비롯되는 경우가 많다고 한다.</p>
+                  <p>따라서 의공사들은 수술 과정에서 어떠한 실수도 저질러서는 안 된다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 3초가 의미하는 것</h3>
+                <div class="space-y-4">
+                  <p>일반적인 사람에게 3초는 상당히 짧은 시간이지만, 의공사에게 3초는 자신의 모든 기술을 증명해야 하는 시간이다.</p>
+                  <p>그들은 그 짧은 순간에 다음과 같은 작업을 수행해야 한다.</p>
+                  <ol class="space-y-2 pl-4 border-l-2 border-amber-600/70 my-3 font-sans text-sm sm:text-[15.5px]">
+                    <li><strong class="font-mono text-amber-700 dark:text-amber-400">1.</strong> 기존 신체 조직의 제거 상태를 확인한다.</li>
+                    <li><strong class="font-mono text-amber-700 dark:text-amber-400">2.</strong> 기륜이 설치될 위치를 정확하게 확보한다.</li>
+                    <li><strong class="font-mono text-amber-700 dark:text-amber-400">3.</strong> 기륜을 신체에 삽입한다.</li>
+                    <li><strong class="font-mono text-amber-700 dark:text-amber-400">4.</strong> 필요한 신경계와 기륜을 연결한다.</li>
+                    <li><strong class="font-mono text-amber-700 dark:text-amber-400">5.</strong> 연결 상태를 확인하고 정상적인 작동을 유도한다.</li>
+                  </ol>
+                  <p>물론 실제 수술 과정은 기륜의 종류와 설치 위치에 따라 달라진다.</p>
+                  <p>어떤 기륜은 여러 신경과 연결해야 하며, 어떤 기륜은 상당히 복잡한 신체 조직의 재구성을 필요로 한다.</p>
+                  <p>그럼에도 기본적으로 3초라는 제한은 유지된다.</p>
+                  <p>이는 의공사들이 수술을 시작하기 전부터 모든 과정을 완벽하게 숙지하고 있어야 한다는 의미이기도 하다.</p>
+                  <p>수술 중에 다음 작업을 고민하거나, 어디에 연결해야 하는지 망설이는 순간 이미 늦을 수 있기 때문이다.</p>
+                  <p>그들에게 필요한 것은 단순한 숙련이 아니다.</p>
+                  <p>수술 과정 전체가 몸에 익어 있어야 한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 신체에 덮어 씌우는 기륜</h3>
+                <div class="space-y-4">
+                  <p>모든 기륜이 동일한 난이도를 가지는 것은 아니다.</p>
+                  <p>기존 신체를 완전히 제거하고 그 자리에 새로운 기륜을 설치하는 방식과 달리, 기존 신체의 외부에 덮어 씌우는 형태의 기륜도 존재한다.</p>
+                  <p>이러한 기륜은 기존 신체 조직을 제거하는 작업이 상대적으로 적거나 필요하지 않기 때문에 설치 난이도가 낮다.</p>
+                  <p>특히 기존 신체를 완전히 제거하지 않는다는 점에서 수술 과정의 위험을 줄일 수 있다.</p>
+                  <p>그러나 그렇다고 해서 쉬운 수술이라는 의미는 아니다.</p>
+                  <p>이러한 방식의 기륜조차 연결 과정에 요구되는 시간은 3초에서 6초 정도로 늘어나는 데 그친다고 한다.</p>
+                  <p>즉, 기존 신체를 유지하는 방식이라고 해도 고작 몇 초의 추가적인 여유만 주어지는 것이다.</p>
+                  <p>나는 이 부분이 상당히 인상적이었다.</p>
+                  <p>일반적인 의료 기술이라면 수술 과정에서 환자의 신체를 최대한 보존하는 것이 유리할 것이다.</p>
+                  <p>그러나 이 세계의 기륜 설치에서는 기존 신체를 보존하는 방식조차 시간적 여유를 크게 확보해 주지 못한다.</p>
+                  <p>기륜이 인간의 신경계와 연결되는 과정 자체가 얼마나 까다로운지 짐작할 수 있는 부분이다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">4. 마취의 한계</h3>
+                <div class="space-y-4">
+                  <p>의공사들은 수술을 시작하기 전 환자에게 마취를 실시한다.</p>
+                  <p>이는 일반적인 의료 행위와 동일하다.</p>
+                  <p>기륜 설치를 위해 신체를 절개하고, 기존 조직을 제거하는 과정에서 발생하는 통증을 줄여야 하기 때문이다.</p>
+                  <p>그러나 정작 기륜을 설치하는 순간에는 마취가 사실상 쓸모없어진다.</p>
+                  <p>기륜과 신경계를 연결하는 과정에서 발생하는 고통은 마취의 효과를 뚫고 나타나기 때문이다.</p>
+                  <p>따라서 그 순간만큼은 마취의 유무보다 의공사의 신속함과 정확함, 신중함이 훨씬 중요하다.</p>
+                  <p>이것은 일반적인 수술과 상당히 다른 부분이다.</p>
+                  <p>마취를 통해 환자의 고통을 줄이는 것이 아니라, 고통이 발생하기 전에 수술을 완벽하게 끝내는 것이 핵심이기 때문이다.</p>
+                  <p>결국 의공사의 기술은 환자가 경험할 고통의 정도를 결정한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">5. 의공사의 세 가지 원칙</h3>
+                <div class="space-y-4">
+                  <p>현지 의공사들의 수술 방식을 조사하면서 나는 그들이 공통적으로 중요하게 여기는 세 가지 원칙을 확인할 수 있었다.</p>
+                  <div class="p-4 bg-amber-500/10 border border-amber-600/40 rounded text-center font-bold text-lg text-amber-800 dark:text-amber-300 tracking-wider my-3">
+                    신중히. 정확히. 신속히.
+                  </div>
+                  <p>신중하지 못하면 잘못된 위치에 기륜을 설치할 수 있다.</p>
+                  <p>정확하지 못하면 신경계와 기륜 사이의 연결이 잘못될 수 있다.</p>
+                  <p>신속하지 못하면 제한된 시간을 넘겨 환자를 극심한 고통에 빠뜨릴 수 있다.</p>
+                  <p>이 세 가지 가운데 하나라도 부족하다면 의공사로서의 자격을 의심받을 수 있다.</p>
+                  <p>그들에게 수술은 단순한 작업이 아니다.</p>
+                  <p>환자의 미래를 결정하는 일이다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅴ. 수술 실패 — 의공사와 환자 사이의 비극 -->
+          <section id="sec-5" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-red-800 dark:text-red-400 border-b border-red-800/40 dark:border-red-500/40 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-lg">Ⅴ.</span>
+              <span>수술 실패 — 의공사와 환자 사이의 비극</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-red-300 mb-3 font-sans">1. 실패의 결과</h3>
+                <div class="space-y-4">
+                  <p>의공사의 수술이 실패하면 수술 대상은 극심한 고통에 빠진다.</p>
+                  <p>이러한 고통은 단순한 후유증이 아니다.</p>
+                  <p>최소 5년 동안 정상적인 생활을 유지하지 못할 정도로 심각한 상태에 빠질 수 있다.</p>
+                  <p>환자는 제대로 된 사고를 하지 못하고, 일상적인 활동조차 수행하기 어려워진다.</p>
+                  <p>일부는 주변 사람들의 도움 없이는 생활할 수 없게 된다.</p>
+                  <p>그렇기에 기륜 설치는 단순히 돈을 지불하고 서비스를 받는 행위가 아니다.</p>
+                  <p>고객은 자신의 미래를 의공사에게 맡기는 것이다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-red-300 mb-3 font-sans">2. 실패한 의공사들의 대응</h3>
+                <div class="space-y-4">
+                  <p>더욱 불쾌한 점은 수술에 실패한 의공사들이 환자를 대하는 태도다.</p>
+                  <p>현지에서 수집한 자료에 따르면 상당수의 의공사들은 수술 실패로 인해 환자가 폐인이 되었을 때, 수술 비용을 환자에게 돌려주지 않는다고 한다.</p>
+                  <p>오히려 환자에게서 받은 돈을 그대로 자신의 금고에 보관하고, 수술 실패로 인해 정상적인 생활이 불가능해진 환자를 의료기관 바깥에 내팽개치는 사례가 존재한다.</p>
+                  <p>물론 모든 의공사가 그러한 것은 아니다.</p>
+                  <p>그러나 이러한 행위가 상당수의 사례에서 발견된다는 점은 상당히 심각하다.</p>
+                  <p>자신의 실수로 타인의 인생을 망가뜨렸음에도, 그 책임을 지지 않는 것이다.</p>
+                  <p>그들에게 환자는 수술의 대상이자 수익을 제공하는 고객일 뿐일지도 모른다.</p>
+                  <p>다만 이러한 행위가 반복되면 의공사 본인에게도 손해가 발생한다.</p>
+                  <p>수술 실패와 환자 방치에 관한 소문이 퍼질수록 해당 의공사의 평판은 떨어진다.</p>
+                  <p>기륜 설치를 원하는 사람들은 자신의 미래를 맡길 사람을 신중하게 선택하기 때문이다.</p>
+                  <p>결국 실패 사례가 많거나 환자를 방치한다는 소문이 퍼진 의공사는 고객을 잃게 된다.</p>
+                  <p>그렇기에 의공사들 역시 이러한 상황을 최대한 방지하려고 노력한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-red-300 mb-3 font-sans">3. 의공사들의 불완전성</h3>
+                <div class="space-y-4">
+                  <p>여기서 한 가지 짚고 넘어가야 할 사실이 있다.</p>
+                  <p>의공사들은 기륜의 위험성을 누구보다 잘 알고 있다.</p>
+                  <p>그렇기에 자신의 손을 기륜으로 대체하고, 수술에 필요한 기술을 끊임없이 연마한다.</p>
+                  <p>그러나 그들 역시 인간이다.</p>
+                  <p>손 전체를 기륜으로 대체했다고 해도 나머지 신체는 여전히 인간의 육체다.</p>
+                  <p>피로가 쌓이고, 집중력이 떨어지며, 예상하지 못한 상황에 직면할 수 있다.</p>
+                  <p>수술 과정에서 발생하는 미세한 오차를 완전히 없애는 것은 불가능에 가깝다.</p>
+                  <p>기륜으로 된 손이 아무리 정교하더라도 그것을 움직이고 제어하는 의공사의 정신과 신체는 완벽하지 않기 때문이다.</p>
+                  <p>결국 아무리 뛰어난 의공사라도 수술 실패의 가능성에서 완전히 자유로울 수는 없다.</p>
+                  <p>이는 의공사라는 직업이 가진 가장 큰 모순 가운데 하나다.</p>
+                  <p>그들은 다른 사람의 신체를 기계로 대체하는 전문가이지만, 정작 그들의 작업을 통제하는 정신은 여전히 인간의 것이다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅵ. 의공사의 실력과 고객들의 선택 -->
+          <section id="sec-6" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅵ.</span>
+              <span>의공사의 실력과 고객들의 선택</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 실패 횟수</h3>
+                <div class="space-y-4">
+                  <p>기륜을 설치하려는 사람들은 의공사를 선택할 때 상당히 까다로운 기준을 적용한다고 한다.</p>
+                  <p>그중 가장 중요한 기준은 의공사의 과거 수술 실패 횟수다.</p>
+                  <p>고객들은 실력이 전혀 검증되지 않았거나, 실패 사례가 한두 번 정도 존재하는 의공사를 되도록 피한다.</p>
+                  <p>대신 수술 실패가 다섯 번을 넘지 않은 의공사를 선호하는 경향이 있다고 한다.</p>
+                  <p>여기서 흥미로운 점은 실패 횟수가 적다고 해서 반드시 실력이 뛰어나다고 판단하는 것은 아니라는 사실이다.</p>
+                  <p>수술을 한 번도 실패하지 않은 의공사는 아직 충분한 경험이 없을 가능성이 있기 때문이다.</p>
+                  <p>반대로 수술을 한두 번 실패한 의공사 역시 고객에게는 상당한 불안 요소로 작용한다.</p>
+                  <p>따라서 사람들은 충분한 경험을 보유하면서도 실패 횟수가 적은 의공사를 찾는다.</p>
+                  <p>이것은 상당히 현실적인 선택이다.</p>
+                  <p>의공사의 능력을 평가할 때 단순히 경력만 보는 것이 아니라, 그 경력 속에서 얼마나 많은 실수를 저질렀는지까지 확인하는 것이다.</p>
+                  <p>다만 현지에서 통용되는 실패 횟수의 기준이 모든 의료기관에서 동일하게 적용되는지는 확인하지 못했다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 평판과 단골 고객</h3>
+                <div class="space-y-4">
+                  <p>의공사들은 자신의 고객을 확보하기 위해 상당한 노력을 기울인다.</p>
+                  <p>기륜 설치는 일회성으로 끝나는 경우도 있지만, 여러 개의 기륜을 설치하거나 기존 기륜을 교체하고 해체하는 과정에서 같은 의공사를 다시 찾는 고객들도 존재하기 때문이다.</p>
+                  <p>따라서 의공사들에게 단골 고객은 상당히 중요하다.</p>
+                  <p>한 번 신뢰를 얻은 고객은 이후에도 자신의 신체를 맡길 가능성이 높다.</p>
+                  <p>특히 고성능 기륜을 설치하려는 사람들은 이미 수술을 진행했던 의공사를 다시 찾는 경우가 있을 것이다.</p>
+                  <p>의공사 입장에서도 고객의 신체 구조와 과거 수술 기록을 알고 있다면 이후의 수술을 더욱 효율적으로 진행할 수 있다.</p>
+                  <p>물론 단골 고객을 확보하기 위한 노력은 단순히 친절한 태도만을 의미하지 않는다.</p>
+                  <p>정확한 수술, 신속한 작업, 수술 이후의 관리, 신뢰할 수 있는 상담 등이 모두 포함된다.</p>
+                  <p>의공사의 평판은 결국 수술 결과로 결정된다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 의공사의 선택과 고객의 선택</h3>
+                <div class="space-y-4">
+                  <p>흥미롭게도 의공사와 고객은 서로를 평가하는 관계에 놓여 있다.</p>
+                  <p>고객은 의공사의 실력과 실패 횟수를 평가한다.</p>
+                  <p>의공사는 기륜의 성능과 수술 난이도를 평가한다.</p>
+                  <p>고객은 자신의 미래를 맡길 사람을 선택하고, 의공사는 자신의 기술과 시간을 투자할 대상을 선택한다.</p>
+                  <p>물론 의공사들은 기륜의 종류에 따라 설치를 거절하기 어려운 경우도 있다.</p>
+                  <p>특히 기륜의 성능을 기준으로 비용을 책정하기 때문에, 고성능 기륜일수록 높은 수익을 기대할 수 있다.</p>
+                  <p>그러나 수익이 높다는 사실이 곧 수술이 쉽다는 뜻은 아니다.</p>
+                  <p>오히려 고성능 기륜은 의공사에게 더 많은 부담을 안겨 준다.</p>
+                  <p>결국 이 관계는 상당히 기묘하다.</p>
+                  <p>고객은 돈을 지불하고 자신의 신체를 맡기지만, 의공사는 그 돈을 받는 대신 고객의 미래를 책임져야 한다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅶ. 기륜의 종류에 따른 의공사의 고생 -->
+          <section id="sec-7" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅶ.</span>
+              <span>기륜의 종류에 따른 의공사의 고생</span>
+            </h2>
+            <div class="space-y-4 mb-6">
+              <p>기륜은 전투용, 일상용, 정보용으로 구분된다.</p>
+              <p>의공사들은 세 종류의 기륜을 모두 설치할 수 있지만, 각 종류에 따라 수술 난이도와 부담이 상당히 다르다.</p>
+              <p>흥미롭게도 기륜의 가격이 높다고 해서 반드시 의공사가 힘들어지는 것은 아니다.</p>
+              <p>의공사들이 가장 중요하게 여기는 것은 기륜의 성능과 가격뿐만 아니라, 신경계와 연결해야 하는 부분의 수와 작업의 복잡성이다.</p>
+            </div>
+
+            <!-- 인터랙티브 분류 탭 필터 -->
+            <div class="flex flex-wrap gap-2 mb-6 font-mono text-xs no-print">
+              <button type="button" onclick="soundFx.click(); filterCategory('all')" class="cat-tab-btn active px-3 py-1.5 rounded bg-amber-600 text-white font-bold cursor-pointer">전체 기륜 유형 보기 (3)</button>
+              <button type="button" onclick="soundFx.click(); filterCategory('combat')" class="cat-tab-btn px-3 py-1.5 rounded bg-paper-card dark:bg-slate-800 border border-paper-border dark:border-slate-700 hover:border-amber-500 cursor-pointer">1. 전투용 기륜</button>
+              <button type="button" onclick="soundFx.click(); filterCategory('daily')" class="cat-tab-btn px-3 py-1.5 rounded bg-paper-card dark:bg-slate-800 border border-paper-border dark:border-slate-700 hover:border-amber-500 cursor-pointer">2. 일상용 기륜</button>
+              <button type="button" onclick="soundFx.click(); filterCategory('info')" class="cat-tab-btn px-3 py-1.5 rounded bg-paper-card dark:bg-slate-800 border border-paper-border dark:border-slate-700 hover:border-amber-500 cursor-pointer">3. 정보용 기륜</button>
+            </div>
+
+            <div class="space-y-8">
+              <div data-cat="combat" class="cat-block p-5 rounded-md bg-paper-card/60 dark:bg-terminal-card/70 border border-paper-border dark:border-slate-800">
+                <h3 class="text-lg font-bold text-red-800 dark:text-red-400 mb-3 font-sans flex items-center gap-2">
+                  <i class="fa-solid fa-crosshairs text-sm"></i>
+                  <span>1. 전투용 기륜 — 의공사들이 가장 꺼리는 수술</span>
+                </h3>
+                <div class="space-y-4">
+                  <p>전투용 기륜은 의공사들이 가장 꺼리는 종류다.</p>
+                  <p>이유는 간단하다.</p>
+                  <p>전투용 기륜은 신경계와 연결해야 하는 부분이 상당히 많기 때문이다.</p>
+                  <p>기륜 하나를 설치하는 데에도 여러 개의 신경 연결 작업이 요구되며, 각각의 연결을 정확하게 수행해야 한다.</p>
+                  <p>이러한 작업을 하나씩 진행하는 데에는 상당한 시간이 소요된다.</p>
+                  <p>문제는 시간이 소요된다고 해서 실수할 여유가 생기는 것이 아니라는 점이다.</p>
+                  <p>각 연결 작업은 모두 정확해야 하며, 주어진 제한 시간 안에 완료되어야 한다.</p>
+                  <p>전투용 기륜의 성능이 높을수록 연결 과정이 복잡해지는 경향이 있다고 한다.</p>
+                  <p>따라서 고성능 전투용 기륜을 설치하는 의공사는 수술 내내 극도의 집중력을 유지해야 한다.</p>
+                  <p>그들에게 전투용 기륜 설치는 단순히 어려운 수술이 아니다.</p>
+                  <p>자신의 모든 실력을 동원해야 하는 작업이다.</p>
+
+                  <div class="mt-4 p-4 rounded bg-red-950/10 dark:bg-red-950/20 border-l-4 border-red-600 space-y-2">
+                    <h4 class="font-bold text-red-800 dark:text-red-300 font-sans text-base">수술 이후의 휴식</h4>
+                    <p>전투용 기륜 설치 수술을 마친 의공사들은 대개 상당한 피로와 스트레스를 경험한다.</p>
+                    <p>이 때문에 수술이 끝나면 다른 고객이 들어오더라도 내보내고, 약 30분 정도 휴식을 취한다고 한다.</p>
+                    <p>이는 단순히 몸을 쉬게 하기 위한 시간이 아니다.</p>
+                    <p>극도의 집중력을 요구하는 작업을 마친 뒤 정신적인 긴장을 풀고, 다음 수술을 수행할 수 있는 상태로 돌아가기 위한 시간이다.</p>
+                    <p>아무리 숙련된 의공사라도 연속으로 고난도의 수술을 수행하는 것은 위험하다.</p>
+                    <p>오히려 무리하게 수술을 이어 가는 것이 실수의 가능성을 높일 수 있다.</p>
+                    <p>따라서 전투용 기륜을 설치한 뒤 휴식을 취하는 것은 의공사 자신과 다음 환자를 보호하기 위한 합리적인 행동이라고 볼 수 있다.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div data-cat="daily" class="cat-block p-5 rounded-md bg-paper-card/60 dark:bg-terminal-card/70 border border-paper-border dark:border-slate-800">
+                <h3 class="text-lg font-bold text-emerald-800 dark:text-emerald-400 mb-3 font-sans flex items-center gap-2">
+                  <i class="fa-solid fa-briefcase text-sm"></i>
+                  <span>2. 일상용 기륜 — 의공사들이 가장 환영하는 수술</span>
+                </h3>
+                <div class="space-y-4">
+                  <p>일상용 기륜은 의공사들이 가장 선호하는 종류다.</p>
+                  <p>그 이유는 상당수의 일상용 기륜이 신경계와 연결해야 하는 부분이 단 하나뿐이기 때문이다.</p>
+                  <p>전투용 기륜과 비교하면 수술 난이도가 상당히 낮다.</p>
+                  <p>기륜을 설치하는 데 필요한 작업이 상대적으로 단순하고, 신경계 연결 과정도 복잡하지 않다.</p>
+                  <p>그렇기에 일상용 기륜을 설치하는 의공사들은 상당히 편안한 기분으로 수술을 진행한다고 한다.</p>
+                  <p>일부 의공사들은 일상용 기륜 설치를 사실상 돈을 쉽게 벌 수 있는 수술로 여기기도 한다.</p>
+                  <p>고객이 여러 개의 일상용 기륜을 한꺼번에 설치해 달라고 요청하지 않는 한, 상당히 수월하게 작업을 끝낼 수 있기 때문이다.</p>
+                  <p>다만 일상용 기륜이라고 해서 수술에 위험이 없는 것은 아니다.</p>
+                  <p>신경계와 연결해야 하는 부분이 하나뿐이라고 하더라도, 그 연결 과정에서 실수가 발생한다면 환자는 동일한 위험을 감수해야 한다.</p>
+                  <p>결국 의공사들에게 쉬운 수술이라는 의미이지, 고객에게 안전이 보장된 수술이라는 의미는 아니다.</p>
+                </div>
+              </div>
+
+              <div data-cat="info" class="cat-block p-5 rounded-md bg-paper-card/60 dark:bg-terminal-card/70 border border-paper-border dark:border-slate-800">
+                <h3 class="text-lg font-bold text-sky-800 dark:text-sky-400 mb-3 font-sans flex items-center gap-2">
+                  <i class="fa-solid fa-network-wired text-sm"></i>
+                  <span>3. 정보용 기륜 — 예상외로 수월한 수술</span>
+                </h3>
+                <div class="space-y-4">
+                  <p>정보용 기륜은 상당히 흥미로운 종류다.</p>
+                  <p>일반적으로는 정보와 관련된 장치이기 때문에 설치 과정 역시 복잡할 것이라고 생각하기 쉽다.</p>
+                  <p>그러나 실제로는 전투용 기륜보다 다소 수월한 편에 속한다고 한다.</p>
+                  <p>그 이유는 정보용 기륜이 대개 칩과 연계되기 때문이다.</p>
+                  <p>정보용 기륜은 칩과 원격으로 연결되어 작동하는 경우가 많다.</p>
+                  <p>이러한 구조에서는 기륜 자체를 신경계에 직접 연결하는 작업을 상당 부분 생략할 수 있다.</p>
+                  <p>칩이 기륜을 통제하고, 정보용 기륜은 그 통제에 따라 작동하기 때문이다.</p>
+                  <p>따라서 정보용 기륜을 설치할 때 의공사는 상대적으로 적은 신경계 연결 작업만 수행하면 된다.</p>
+                  <p>칩이 이미 설치되어 있고 정상적으로 작동한다면 수술은 더욱 간단해진다.</p>
+                  <p>이러한 이유로 정보용 기륜을 설치할 때만큼은 의공사들이 일반적인 의사와 크게 다르지 않은 방식으로 작업할 수 있다고 한다.</p>
+
+                  <div class="mt-4 p-4 rounded bg-sky-950/10 dark:bg-sky-950/20 border-l-4 border-sky-600 space-y-2">
+                    <h4 class="font-bold text-sky-800 dark:text-sky-300 font-sans text-base">칩이 없는 고객</h4>
+                    <p>물론 정보용 기륜을 설치하려는 고객이 반드시 칩을 보유하고 있는 것은 아니다.</p>
+                    <p>칩이 없는 사람에게 정보용 기륜을 설치하려면 이야기가 달라진다.</p>
+                    <p>이 경우 의공사는 기륜과 신경계를 직접 연결해야 한다.</p>
+                    <p>다만 전투용 기륜에 비하면 연결해야 하는 부분의 수가 적은 편이므로, 상대적으로 수월한 수술에 속한다.</p>
+                    <p>즉, 정보용 기륜의 설치 난이도는 고객이 보유한 칩의 유무에 따라 달라진다.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅷ. 칩 이식 수술 — 뇌에 직접 개입하는 기술 -->
+          <section id="sec-8" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅷ.</span>
+              <span>칩 이식 수술 — 뇌에 직접 개입하는 기술</span>
+            </h2>
+            <div class="space-y-4 mb-6">
+              <p>의공사들은 기륜뿐만 아니라 칩의 이식 수술도 담당한다.</p>
+              <p>칩은 기륜과 달리 인간의 정신적인 기능을 보강하는 장치다.</p>
+              <p>기륜이 육체를 강화한다면, 칩은 뇌의 기능에 직접적으로 개입한다.</p>
+              <p>그렇기에 칩의 설치는 기륜 설치와는 다른 종류의 위험을 수반한다.</p>
+            </div>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 칩의 기본적인 구조</h3>
+                <div class="space-y-4">
+                  <p>칩은 작은 기계 장치로, 인간의 뇌에 직접 삽입되어 뉴런들과 연결된다.</p>
+                  <p>기륜이 신체 조직을 대체하거나 신체의 기능을 보강하는 방식으로 작동한다면, 칩은 뇌의 특정 기능과 직접적으로 연결되어 그것을 보조하거나 조작한다.</p>
+                  <p>칩을 설치하면 인간은 다양한 정신적·정보적 기능을 활용할 수 있다.</p>
+                  <p>대표적으로 통화, 가상현실 접속, 기억 관리, 정보 처리 및 전투 상황에서의 연산력 증강 등이 있다.</p>
+                  <p>그러나 뇌에 직접 장치를 삽입한다는 특성 때문에 상당한 위험이 존재한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 칩 이식의 위험성</h3>
+                <div class="space-y-4">
+                  <p>칩 이식 수술은 기륜 설치 수술과 맞먹는 난이도를 가지고 있다.</p>
+                  <p>잘못된 위치에 칩을 삽입하거나 뉴런과의 연결 과정에서 실수가 발생하면 뇌의 특정 기능이 영구적으로 손상될 수 있기 때문이다.</p>
+                  <p>특히 심각한 경우에는 인간의 감정 기능이 완전히 사라지는 사례도 존재한다고 한다.</p>
+                  <p>그렇게 되면 해당 인물은 더 이상 감정을 느낄 수 없다.</p>
+                  <p>기쁨도, 슬픔도, 분노도, 애정도 경험하지 못하게 된다.</p>
+                  <p>더욱 끔찍한 점은 그러한 손상이 영구적이라는 사실이다.</p>
+                  <p>한 번 손상된 기능은 다시 회복되지 않으며, 앞으로 감정을 얻을 가능성조차 사라진다.</p>
+                  <p>이는 단순한 신체적 후유증과는 다른 문제다.</p>
+                  <p>기륜 설치 실패가 인간을 극심한 고통 속에 빠뜨리는 것이라면, 칩 이식 실패는 인간의 정신적 구성 요소 일부를 영구적으로 파괴할 수 있다.</p>
+                  <p>따라서 의공사들은 칩을 설치할 때도 극도의 주의를 기울여야 한다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅸ. 칩의 종류와 설치 난이도 -->
+          <section id="sec-9" class="doc-section scroll-mt-20">
+            <div class="p-5 sm:p-7 rounded-md bg-cyan-950/10 dark:bg-cyan-950/20 border border-cyan-700/40 dark:border-cyan-500/40">
+              <div class="font-mono text-xs text-cyan-800 dark:text-cyan-400 tracking-wider uppercase mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-microchip"></i>
+                <span>NEURAL IMPLANT CLASSIFICATION // 칩 이식 분석</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-cyan-700/30 dark:border-cyan-500/30 pb-2.5 mb-5 flex items-baseline gap-2.5">
+                <span class="font-mono text-cyan-700 dark:text-cyan-400 text-lg">Ⅸ.</span>
+                <span>칩의 종류와 설치 난이도</span>
+              </h2>
+
+              <div class="space-y-4 mb-8">
+                <p>칩 역시 기륜과 마찬가지로 사용 목적에 따라 세 가지로 분류된다.</p>
+                <p>전투용, 정보용, 일상용이다.</p>
+                <p>다만 칩은 기륜과 달리 뇌에 직접 삽입되는 장치이므로, 종류에 따라 요구되는 수술 난이도가 다르게 나타난다.</p>
+              </div>
+
+              <div class="space-y-8">
+                <div>
+                  <h3 class="text-lg font-bold text-cyan-900 dark:text-cyan-300 mb-3 font-sans">1. 일상용 칩 — 태어날 때부터 주어지는 편의</h3>
+                  <div class="space-y-4">
+                    <p>일상용 칩은 세 종류 가운데 가장 설치 난이도가 낮은 편이다.</p>
+                    <p>사실상 일부 아이들은 태어나자마자 실력이 뛰어난 의공사에게 일상용 칩을 설치받는다고 한다.</p>
+                    <p>이는 일상용 칩이 인간의 일상생활에서 상당히 중요한 역할을 수행하기 때문이다.</p>
+                    <p>일상용 칩을 설치하면 통화나 가상현실과 같은 다양한 기능을 활용할 수 있다.</p>
+                    <p>기존의 휴대용 장치나 별도의 기계를 사용하는 대신, 자신의 뇌에 설치된 칩을 통해 이러한 기능에 접근할 수 있는 것이다.</p>
+                    <p>이러한 점을 고려하면 일상용 칩은 이 세계의 인간들에게 상당히 보편적인 생활 기반 기술로 자리 잡았을 가능성이 높다.</p>
+                    <p>특히 태어나자마자 설치받는 경우가 있다는 사실은 일상용 칩이 단순한 고급 기술이 아니라 사회생활을 위한 기본적인 장치로 취급될 수도 있음을 보여 준다.</p>
+                    <p>다만 어린아이의 뇌에 직접 칩을 삽입하는 행위가 어떠한 장기적인 영향을 미치는지는 별도의 연구가 필요하다.</p>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-bold text-cyan-900 dark:text-cyan-300 mb-3 font-sans">2. 정보용 칩 — 기억과 정보의 통제</h3>
+                  <div class="space-y-4">
+                    <p>정보용 칩은 일상용 칩보다 설치 난이도가 높지만, 전투용 칩보다는 수월한 편이다.</p>
+                    <p>이 칩의 가장 큰 특징은 외부 정보 체계와 연결되는 능력이다.</p>
+                    <p>정보용 칩은 원격으로 다른 장치나 정보 체계에 연결하는 데 특화되어 있다.</p>
+                    <p>이를 통해 사용자는 다양한 정보에 접근할 수 있으며, 외부의 정보와 자신의 뇌를 직접 연결할 수 있다.</p>
+                    <p>그러나 가장 주목할 만한 기능은 기억 관리다.</p>
+                    <p>정보용 칩은 뇌의 기억 저장고를 자유롭게 제어할 수 있도록 해 준다고 한다.</p>
+                    <p>사용자는 자신이 원하는 정보를 영구적으로 기억하도록 설정하거나, 반대로 원하지 않는 기억을 삭제할 수 있다.</p>
+                    <p>이는 상당히 놀라운 기술이다.</p>
+                    <p>기억은 인간의 정체성과 밀접하게 연결되어 있다.</p>
+                    <p>자신이 경험했던 사건과 감정, 학습한 정보가 축적되어 현재의 자신을 형성하기 때문이다.</p>
+                    <p>그런데 정보용 칩은 그러한 기억을 선택적으로 보존하거나 제거할 수 있도록 만든다.</p>
+                    <p>이것은 단순히 정보를 저장하는 장치가 아니다.</p>
+                    <p>인간이 자신의 과거를 관리할 수 있도록 만드는 장치다.</p>
+
+                    <div class="mt-4 p-4 rounded bg-red-950/15 dark:bg-red-950/30 border-l-4 border-red-600 space-y-2">
+                      <h4 class="font-bold text-red-800 dark:text-red-300 font-sans text-base">정보용 칩의 치명적인 약점 — 해킹</h4>
+                      <p>그러나 정보용 칩에는 상당히 심각한 취약점이 존재한다.</p>
+                      <p>바로 해킹이다.</p>
+                      <p>정보용 칩은 외부 정보 체계와 원격으로 연결되는 구조를 가지고 있다.</p>
+                      <p>이러한 특성은 정보에 접근하기 쉽도록 만들어 주지만, 동시에 외부의 공격에도 취약하게 만든다.</p>
+                      <p>능숙한 해커들은 정보용 칩을 사용하는 사람을 해킹하여 신체와 정신에 직접적인 영향을 미칠 수 있다고 한다.</p>
+                      <p>극단적인 경우에는 해킹을 통해 사용자를 자살하게 만드는 사례까지 존재한다.</p>
+                      <p>이는 상당히 심각한 문제다.</p>
+                      <p>일반적인 정보 유출이나 개인정보 침해와는 차원이 다르다.</p>
+                      <p>정보용 칩이 인간의 뇌와 직접 연결되어 있다는 점을 고려하면, 해킹은 곧 인간의 신체와 정신을 공격하는 행위가 될 수 있다.</p>
+                      <p>따라서 정보용 칩을 사용하는 사람들은 단순히 정보 보안만 신경 써서는 안 된다.</p>
+                      <p>자신의 생명 자체가 외부의 해킹에 노출될 수 있기 때문이다.</p>
+                      <p>나는 이 부분에서 이 세계의 정보 기술이 얼마나 위험한 방향으로 발전했는지 실감할 수 있었다.</p>
+                      <p>인간의 기억을 마음대로 관리할 수 있는 기술이 존재하는 동시에, 타인의 기억과 행동을 외부에서 침해할 수 있는 위험까지 존재하는 것이다.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-bold text-cyan-900 dark:text-cyan-300 mb-3 font-sans">3. 전투용 칩 — 전투를 위한 정신의 증강</h3>
+                  <div class="space-y-4">
+                    <p>전투용 칩은 세 종류 가운데 설치 난이도가 가장 높다.</p>
+                    <p>이유는 칩이 전투 상황에서 인간의 정신적 능력을 직접적으로 증강해야 하기 때문이다.</p>
+                    <p>대표적인 기능은 다음과 같다.</p>
+                    <ul class="space-y-2 pl-4 border-l-2 border-cyan-600/60 my-3 text-sm sm:text-[15.5px]">
+                      <li>- 순간적인 반응 속도 향상</li>
+                      <li>- 전투 상황에서의 정보 처리 능력 증강</li>
+                      <li>- 신체와 기륜을 통제하기 위한 연산력 확대</li>
+                      <li>- 전투 중 발생하는 복잡한 상황에 대한 판단 보조</li>
+                      <li>- 전투용 기륜의 정상적인 사용을 위한 뇌의 연산 능력 보강</li>
+                    </ul>
+                    <p>특히 전투용 기륜과 함께 사용하는 경우 그 가치가 더욱 높아진다.</p>
+                    <p>전투용 기륜은 인간의 육체를 강화하지만, 그것을 제대로 활용하기 위해서는 뇌 역시 강화되어야 하기 때문이다.</p>
+                    <p>아무리 빠르게 움직일 수 있는 기륜을 설치하더라도 사용자의 뇌가 그 움직임을 제대로 통제하지 못한다면 성능을 온전히 발휘하기 어렵다.</p>
+                    <p>전투용 칩은 이러한 문제를 해결하기 위한 장치다.</p>
+                    <p>인간의 뇌가 전투용 기륜의 움직임을 처리할 수 있도록 연산력을 크게 증강하고, 순간적인 반응 속도를 높여 준다.</p>
+                    <p>결국 전투용 기륜과 전투용 칩은 서로 보완적인 관계에 놓여 있다.</p>
+                    <p>하나는 육체를 강화하고, 다른 하나는 강화된 육체를 통제할 수 있도록 정신을 보강한다.</p>
+                    <p>다만 전투용 칩 역시 뇌에 직접 개입하는 장치이므로, 설치 과정에서 실수가 발생한다면 영구적인 정신 기능 손상을 초래할 수 있다.</p>
+                    <p>그렇기에 전투용 칩을 설치하는 의공사들은 기륜 설치와 마찬가지로 극도의 숙련도를 요구받는다.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅹ. 기륜과 칩의 차이 — 육체와 정신을 나누는 기술 -->
+          <section id="sec-10" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅹ.</span>
+              <span>기륜과 칩의 차이 — 육체와 정신을 나누는 기술</span>
+            </h2>
+            <div class="space-y-4">
+              <p>기륜과 칩은 모두 인간의 신체에 설치되는 인공 장치이지만, 그 목적과 작동 방식에는 분명한 차이가 존재한다.</p>
+
+              <!-- 비교 테이블 -->
+              <div class="overflow-x-auto my-6 rounded border border-paper-border dark:border-slate-700 font-sans text-sm">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-paper-card dark:bg-slate-800/90 border-b border-paper-border dark:border-slate-700 font-mono text-xs">
+                      <th class="p-3.5 font-bold text-paper-ink dark:text-amber-400">구분</th>
+                      <th class="p-3.5 font-bold text-amber-800 dark:text-amber-300">기륜 (機輪)</th>
+                      <th class="p-3.5 font-bold text-cyan-800 dark:text-cyan-300">칩 (Chip)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-paper-border/60 dark:divide-slate-800">
+                    <tr class="bg-paper-sheet/50 dark:bg-terminal-card/50">
+                      <td class="p-3.5 font-bold">주요 대상</td>
+                      <td class="p-3.5">육체</td>
+                      <td class="p-3.5">뇌와 정신 기능</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-bold">설치 위치</td>
+                      <td class="p-3.5">신체 각 부위</td>
+                      <td class="p-3.5">뇌</td>
+                    </tr>
+                    <tr class="bg-paper-sheet/50 dark:bg-terminal-card/50">
+                      <td class="p-3.5 font-bold">주요 역할</td>
+                      <td class="p-3.5">신체 능력 증강 및 대체</td>
+                      <td class="p-3.5">정신적·정보적 기능 증강</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-bold">연결 대상</td>
+                      <td class="p-3.5">신경계 및 신체 조직</td>
+                      <td class="p-3.5">뇌의 뉴런</td>
+                    </tr>
+                    <tr class="bg-paper-sheet/50 dark:bg-terminal-card/50">
+                      <td class="p-3.5 font-bold">대표적인 위험</td>
+                      <td class="p-3.5 text-red-700 dark:text-red-400 font-medium">기륜의존증, 기륜광증</td>
+                      <td class="p-3.5 text-red-700 dark:text-red-400 font-medium">뇌 기능의 영구적 손상</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3.5 font-bold">주요 활용</td>
+                      <td class="p-3.5">전투, 일상, 정보</td>
+                      <td class="p-3.5">전투, 일상, 정보</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p>두 기술은 서로 다른 영역을 담당하지만, 상호 보완적으로 활용될 수 있다.</p>
+              <p>특히 전투 분야에서는 기륜과 칩을 함께 사용하는 것이 상당히 중요할 것으로 보인다.</p>
+              <p>육체만 강화한다고 해서 완벽한 전투원이 되는 것은 아니다.</p>
+              <p>강화된 육체를 통제할 수 있는 정신적 능력 역시 필요하기 때문이다.</p>
+              <p>반대로 정신적인 처리 능력만 강화하더라도 그것을 활용할 수 있는 육체가 없다면 전투에서의 이점은 제한적일 것이다.</p>
+              <p>이러한 점에서 기륜과 칩은 이 세계의 인간이 자신의 육체와 정신을 각각 개조하기 위해 사용하는 두 가지 핵심 기술이라고 할 수 있다.</p>
+            </div>
+          </section>
+
+          <!-- Ⅺ. 관찰자의 견해 — 의공사라는 직업의 모순 -->
+          <section id="sec-11" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅺ.</span>
+              <span>관찰자의 견해 — 의공사라는 직업의 모순</span>
+            </h2>
+            <div class="space-y-4">
+              <p>의공사라는 직업을 조사하면서 나는 상당히 흥미로운 사실을 발견했다.</p>
+              <p>이들은 기륜의 위험성을 누구보다 잘 알고 있다.</p>
+              <p>기륜을 설치할 때 발생하는 고통이 얼마나 끔찍한지, 기륜을 제거할 때 인간이 어떤 증상을 겪는지, 기륜을 지나치게 많이 설치했을 때 어떠한 결과가 발생하는지 누구보다 잘 알고 있는 사람들이다.</p>
+              <p>그럼에도 그들은 기륜을 설치한다.</p>
+              <p>고객이 원하기 때문이다.</p>
+              <p>그리고 그 일로 상당한 돈을 벌 수 있기 때문이다.</p>
+              <p>이러한 점에서 의공사는 상당히 역설적인 직업이다.</p>
+              <p>그들은 인간의 신체를 기계로 바꾸는 전문가이면서, 동시에 기계가 인간에게 어떤 위험을 가져오는지 가장 잘 이해하는 사람들이다.</p>
+              <p>자신의 손을 기륜으로 대체하면서도 나머지 신체는 인간의 것으로 유지한다는 사실 역시 흥미롭다.</p>
+              <p>그들은 기륜의 성능을 신뢰하지만, 기륜을 지나치게 많이 설치하는 행위는 경계한다.</p>
+              <p>자신의 직업에 필요한 기륜은 설치하면서도, 불필요한 기륜은 설치하지 않는다.</p>
+              <p>어쩌면 그들은 이 세계에서 기륜의 가치를 가장 냉정하게 판단하는 사람들일지도 모른다.</p>
+
+              <div class="mt-8 space-y-6">
+                <div class="p-5 bg-paper-card dark:bg-[#131824] border border-paper-border dark:border-slate-700 rounded-md space-y-3">
+                  <h3 class="text-lg font-bold text-amber-800 dark:text-amber-400 font-sans">1. 3초라는 시간</h3>
+                  <p>나는 여전히 3초라는 시간에 대해 생각하고 있다.</p>
+                  <p>기존의 신체를 제거하고 새로운 기륜을 연결하기까지 주어진 시간.</p>
+                  <p>그 시간 안에 모든 작업을 끝내지 못하면 환자는 최소 5년 동안 고통에 시달릴 수 있다.</p>
+                  <p>이것은 단순히 기술적인 어려움이 아니다.</p>
+                  <p>인간의 인생이 몇 초의 차이로 달라질 수 있다는 뜻이다.</p>
+                  <p>그리고 그 몇 초를 결정하는 사람은 의공사다.</p>
+                  <p>고객은 자신의 돈과 신체를 맡기지만, 정작 수술이 시작되는 순간에는 의공사의 손에 모든 것이 달려 있다.</p>
+                  <p>나는 이 세계에서 의공사들이 높은 보수를 요구하는 이유를 이해할 수 있었다.</p>
+                  <p>그들의 기술은 단순히 돈을 벌기 위한 수단이 아니다.</p>
+                  <p>누군가의 인생을 정상적으로 유지할 수 있도록 만드는 기술이다.</p>
+                  <p>물론 모든 의공사가 그러한 책임감을 가지고 있는 것은 아니겠지만 말이다.</p>
+                </div>
+
+                <div class="p-5 bg-paper-card dark:bg-[#131824] border border-paper-border dark:border-slate-700 rounded-md space-y-3">
+                  <h3 class="text-lg font-bold text-amber-800 dark:text-amber-400 font-sans">2. 기계로 대체할 수 없는 사람들</h3>
+                  <p>의공사들은 자신들의 직업이 기계에 대체될 걱정을 하지 않는다.</p>
+                  <p>이러한 태도는 상당히 흥미롭다.</p>
+                  <p>일반적으로 기술이 발전하면 인간의 노동은 기계로 대체되기 마련이다.</p>
+                  <p>그러나 의공사들은 자신들이 수행하는 작업이 그러한 발전의 대상이 될 것이라고 생각하지 않는다.</p>
+                  <p>기륜을 설치하는 과정에는 단순한 기계적 조작을 넘어서는 판단이 필요하기 때문이다.</p>
+                  <p>물론 나는 이들의 주장이 완전히 옳다고 단정하지는 않겠다.</p>
+                  <p>기계 기술은 끊임없이 발전하고 있으며, 언젠가 의공사들의 작업을 상당 부분 보조하거나 대체하는 기술이 등장할 수도 있다.</p>
+                  <p>그러나 현재 이 세계에서 의공사는 여전히 필수적인 존재다.</p>
+                  <p>그리고 그 사실만으로도 그들의 직업적 가치는 충분히 설명된다.</p>
+                </div>
+
+                <div class="p-5 bg-paper-card dark:bg-[#131824] border border-paper-border dark:border-slate-700 rounded-md space-y-3">
+                  <h3 class="text-lg font-bold text-amber-800 dark:text-amber-400 font-sans">3. 환자의 미래를 맡는 사람들</h3>
+                  <p>마지막으로, 의공사들이 환자를 대하는 태도에 관해 언급하고 싶다.</p>
+                  <p>이 세계에는 자신의 실수로 환자를 폐인으로 만들고도 책임을 회피하는 의공사들이 존재한다.</p>
+                  <p>그들은 환자에게 돈을 돌려주지 않고, 오히려 수술 실패의 결과를 환자에게 떠넘긴다.</p>
+                  <p>그러한 행동은 비난받아 마땅하다.</p>
+                  <p>그러나 동시에 의공사라는 직업 자체가 가진 위험성도 고려해야 한다.</p>
+                  <p>그들은 매번 극도로 정밀한 작업을 수행해야 하며, 아무리 숙련되었더라도 인간이라는 한계에서 벗어날 수 없다.</p>
+                  <p>실수 한 번이 환자의 인생을 망가뜨릴 수 있다는 사실은 의공사들에게도 상당한 부담일 것이다.</p>
+                  <p>나는 이 세계의 의공사들을 단순히 돈을 많이 버는 기술자로 평가하고 싶지 않다.</p>
+                  <p>그들은 자신의 기술로 다른 사람의 신체를 재구성한다.</p>
+                  <p>그리고 그 과정에서 발생하는 모든 결과를 마주해야 하는 사람들이다.</p>
+                  <p>그들이 얼마나 많은 돈을 버는지보다 중요한 것은, 그 돈을 받을 자격이 있는 실력을 가지고 있는가 하는 점일 것이다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅻ. 최종 결론 및 관찰 기록 -->
+          <section id="sec-12" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅻ.</span>
+              <span>최종 결론 및 관찰 기록</span>
+            </h2>
+            <div class="space-y-4">
+              <p>의공사는 이 세계의 기륜 산업을 유지하는 데 필수적인 전문 직업군이다.</p>
+              <p>그들은 인간의 신체와 기계 장치를 연결하며, 일반적인 의료 기술로는 수행하기 어려운 고도의 신경계 접합 작업을 담당한다.</p>
+              <p>기륜 설치 과정에서 요구되는 3초라는 시간적 제한은 의공사들에게 극단적인 수준의 정밀함과 신속함을 요구한다.</p>
+              <p>그렇기에 대부분의 의공사들은 자신의 손을 기륜으로 대체하여 수술 과정에서 발생할 수 있는 미세한 떨림을 제거한다.</p>
+              <p>그들은 상당한 수입을 올리며, 기계가 자신들의 직업을 대체할 가능성에 대해서도 크게 걱정하지 않는다.</p>
+              <p>그러나 그들의 직업에는 상당한 위험이 따른다.</p>
+              <p>수술에 실패하면 환자는 장기간 극심한 고통에 시달리며 정상적인 생활을 유지하지 못할 수 있다.</p>
+              <p>더욱이 일부 의공사들은 자신의 실수로 환자를 폐인으로 만들고도 아무런 책임을 지지 않는다.</p>
+              <p>기륜의 종류에 따라서도 수술 난이도는 상당히 달라진다.</p>
+              <p>전투용 기륜은 다수의 신경계 연결 작업을 요구하기 때문에 가장 까다롭고, 일상용 기륜은 상대적으로 간단하며, 정보용 기륜은 칩과 연계되는 경우 직접적인 신경계 연결을 상당 부분 줄일 수 있다.</p>
+              <p>또한 의공사들은 칩 이식 수술도 담당한다.</p>
+              <p>칩은 인간의 뇌에 직접 삽입되는 장치로, 전투와 일상, 정보 처리 등 다양한 기능을 제공한다.</p>
+              <p>그러나 뇌에 직접 개입한다는 특성 때문에 수술 실패 시 감정과 같은 정신적 기능이 영구적으로 손상될 수 있다.</p>
+              <p>따라서 의공사는 단순히 기계를 설치하는 사람이 아니다.</p>
+              <p>인간의 육체와 정신을 재구성하는 전문가다.</p>
+              <p>그들은 인간을 기계로 바꾸는 사람들이지만, 정작 그들의 가장 중요한 도구는 기계가 아닌 자신의 기술이다.</p>
+              <p>나는 이 세계의 의공사들을 계속 관찰할 필요가 있다고 판단한다.</p>
+              <p>특히 기륜광증과 새로운 변이 현상이 등장한 이후에도 이들이 어떠한 방식으로 수술을 수행하고 있는지, 기륜의존증을 겪는 환자들을 어떻게 대하는지, 그리고 기륜과 칩의 이식 기술이 앞으로 어떤 방향으로 발전할 것인지 확인할 필요가 있다.</p>
+              <p>그들의 손은 기계로 만들어져 있다.</p>
+              <p class="font-bold text-paper-ink dark:text-white">그러나 그 손을 움직이는 것은 여전히 인간이다.</p>
+            </div>
+          </section>
+
+          <!-- 관찰 기록 종료 및 추가 조사 필요 항목 -->
+          <section id="sec-end" class="doc-section scroll-mt-20 pt-8 mt-12 border-t-2 border-paper-ink/80 dark:border-slate-600">
+            <div class="bg-paper-card dark:bg-[#0d111a] border border-paper-border dark:border-slate-700 rounded-md p-6 sm:p-8 font-mono">
+              <div class="text-center mb-6">
+                <span class="inline-block px-4 py-1.5 bg-paper-ink text-paper-sheet dark:bg-amber-500/20 dark:text-amber-400 dark:border dark:border-amber-500/40 font-bold text-sm tracking-widest rounded-xs">
+                  [관찰 기록 종료]
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm border-b border-paper-border dark:border-slate-800 pb-5 mb-6">
+                <div><span class="text-paper-muted dark:text-slate-400">작성자:</span> <strong>관찰학자 베라 반스(Vera Barnes)</strong></div>
+                <div>
+                  <span class="text-paper-muted dark:text-slate-400">소속:</span>
+                  <span class="redacted-block ml-1" title="최고 보안 등급 잠금 (해제 불가)" onclick="triggerAccessDenied(this)">███</span>
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm sm:text-base font-bold text-amber-800 dark:text-amber-400">추가 조사 필요 항목:</h3>
+                  <span class="text-[11px] text-slate-500 no-print">(항목 클릭 시 조사 상태 마킹)</span>
+                </div>
+                <ol id="investigation-checklist" class="space-y-2.5 text-xs sm:text-sm font-sans">
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">1.</span>
+                    <span class="item-text">의공사용 정밀 기륜의 구조와 일반 기륜과의 차이</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">2.</span>
+                    <span class="item-text">의공사의 손이 일반적인 기륜보다 높은 정밀도를 발휘하는 원리</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">3.</span>
+                    <span class="item-text">기륜 설치 과정에서 3초라는 제한이 발생하는 정확한 원인</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">4.</span>
+                    <span class="item-text">기륜 설치 실패 이후 발생하는 장기간의 신체적·정신적 고통의 발생 원리</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">5.</span>
+                    <span class="item-text">의공사의 수술 실패 횟수와 실제 숙련도 사이의 상관관계</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">6.</span>
+                    <span class="item-text">전투용 기륜의 신경계 연결 지점이 많은 이유</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">7.</span>
+                    <span class="item-text">정보용 기륜과 정보용 칩 사이의 원격 연결 구조</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">8.</span>
+                    <span class="item-text">정보용 칩을 통한 기억의 영구 저장 및 선택적 삭제 원리</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">9.</span>
+                    <span class="item-text">정보용 칩을 해킹하여 사용자의 신체를 통제하는 기술의 존재 여부</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">10.</span>
+                    <span class="item-text">전투용 칩이 뇌의 연산력과 반응 속도를 증강하는 원리</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">11.</span>
+                    <span class="item-text">칩 이식 실패로 인한 감정 기능의 영구적 손상과 회복 가능성</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">12.</span>
+                    <span class="item-text">의공사들의 기륜광증 발병률 및 직업적 신체 개조의 장기적인 영향</span>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="p-4 rounded bg-amber-500/10 border border-amber-600/30 text-xs sm:text-sm font-sans leading-relaxed">
+                <strong class="font-mono text-amber-800 dark:text-amber-400">비고:</strong> 의공사의 수술 실패 및 환자 방치 사례는 일부 현지 증언과 자료를 토대로 작성하였다. 모든 의공사에게 동일한 행태가 적용되는 것은 아니다.
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <footer class="mt-6 text-center font-mono text-xs text-paper-muted dark:text-slate-500 pb-8 no-print">
+        <p>ARCHIVE RECORD // OBSERVER: VERA BARNES // END OF TRANSMISSION</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="access-denied-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 font-mono text-xs bg-[#14090c] text-red-400 border border-red-500/70 px-4 py-3 rounded shadow-2xl flex items-center gap-3 no-print">
+    <i class="fa-solid fa-shield-halved text-red-500 text-base animate-pulse"></i>
+    <div>
+      <div class="font-bold text-red-300">ACCESS DENIED: LEVEL-5 CLEARANCE REQUIRED</div>
+      <div class="text-[11px] text-red-400/90">권한 부족 — 최고 보안 등급으로 영구 검열된 항목입니다.</div>
+    </div>
+  </div>
+
+  <!-- Web Audio API 및 다크 앰비언트 BGM 엔진 스크립트 -->
+  <script>
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      boot() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.4);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+
+      click() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      successBeep() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      }
+
+      terminalSwitch() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(660, now + 0.05);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      accessDenied() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.setValueAtTime(110, now + 0.1);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+    }
+
+    const soundFx = new AudioEngine();
+
+    // 다크 앰비언트 BGM 신시사이저 엔진
+    class DarkAmbientBGM {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.masterGain = null;
+        this.nodes = [];
+        this.interval = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      start() {
+        this.init();
+        if (!this.ctx || this.isPlaying) return;
+        this.isPlaying = true;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
+
+        const freqs = [73.42, 110.0, 146.83];
+        freqs.forEach(f => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const filter = this.ctx.createBiquadFilter();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, this.ctx.currentTime);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(320, this.ctx.currentTime);
+
+          gain.gain.setValueAtTime(0.03, this.ctx.currentTime);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+
+          osc.start();
+          this.nodes.push(osc);
+        });
+
+        this.interval = setInterval(() => {
+          if (!this.isPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const filter = this.ctx.createBiquadFilter();
+
+          const notes = [293.66, 349.23, 440.0, 523.25];
+          const note = notes[Math.floor(Math.random() * notes.length)];
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note, now);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(note * 1.5, now);
+          filter.Q.setValueAtTime(3, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.018, now + 1.2);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.5);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+
+          osc.start(now);
+          osc.stop(now + 4.6);
+        }, 3200);
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.interval) clearInterval(this.interval);
+        this.nodes.forEach(n => {
+          try { n.stop(); } catch(e) {}
+        });
+        this.nodes = [];
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.5);
+        }
+      }
+
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+          return false;
+        } else {
+          this.start();
+          return true;
+        }
+      }
+    }
+
+    const ambientBgm = new DarkAmbientBGM();
+
+    function toggleAmbientBgm() {
+      const state = ambientBgm.toggle();
+      const label = document.getElementById('bgm-label');
+      const icon = document.getElementById('bgm-icon');
+      if (state) {
+        label.textContent = 'BGM: ON';
+        icon.className = 'fa-solid fa-compact-disc animate-spin text-cyan-400';
+      } else {
+        label.textContent = 'BGM: OFF';
+        icon.className = 'fa-solid fa-compact-disc text-slate-500';
+      }
+    }
+
+    function toggleAudioEngine() {
+      const state = soundFx.toggle();
+      const label = document.getElementById('audio-label');
+      const icon = document.getElementById('audio-icon');
+      if (state) {
+        label.textContent = 'SFX: ON';
+        icon.className = 'fa-solid fa-volume-high';
+        soundFx.click();
+      } else {
+        label.textContent = 'SFX: OFF';
+        icon.className = 'fa-solid fa-volume-xmark';
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const ripple = document.createElement('div');
+      ripple.className = 'click-ripple';
+      ripple.style.left = (e.pageX - 15) + 'px';
+      ripple.style.top = (e.pageY - 15) + 'px';
+      ripple.style.width = '30px';
+      ripple.style.height = '30px';
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+
+    // 인트로 복호화 애니메이션
+    const decryptionOverlay = document.getElementById('decryption-overlay');
+    const decryptBar = document.getElementById('decrypt-bar');
+    const decryptPercent = document.getElementById('decrypt-percent');
+    const decryptTitle = document.getElementById('decrypt-title');
+    let introDismissed = false;
+    let decryptProgress = 0;
+
+    function dismissIntroOverlay(immediate = false) {
+      if (introDismissed) return;
+      introDismissed = true;
+      clearInterval(decryptInterval);
+      soundFx.boot();
+
+      if (decryptBar) decryptBar.style.width = '100%';
+      if (decryptPercent) decryptPercent.textContent = '100%';
+      if (decryptTitle) {
+        decryptTitle.textContent = 'ACCESS GRANTED';
+        decryptTitle.classList.remove('text-white');
+        decryptTitle.classList.add('text-emerald-400');
+      }
+
+      if (!decryptionOverlay) return;
+      setTimeout(() => {
+        decryptionOverlay.style.transitionDuration = '300ms';
+        decryptionOverlay.style.opacity = '0';
+        decryptionOverlay.style.pointerEvents = 'none';
+        setTimeout(() => decryptionOverlay.style.display = 'none', 310);
+      }, immediate ? 50 : 180);
+    }
+
+    const decryptInterval = setInterval(() => {
+      if (introDismissed) {
+        clearInterval(decryptInterval);
+        return;
+      }
+      decryptProgress += 12;
+      if (decryptProgress >= 100) {
+        decryptProgress = 100;
+        if (decryptBar) decryptBar.style.width = '100%';
+        if (decryptPercent) decryptPercent.textContent = '100%';
+        dismissIntroOverlay(false);
+      } else {
+        if (decryptBar) decryptBar.style.width = decryptProgress + '%';
+        if (decryptPercent) decryptPercent.textContent = decryptProgress + '%';
+      }
+    }, 90);
+
+    document.addEventListener('keydown', (e) => {
+      if (!introDismissed && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        dismissIntroOverlay(true);
+      }
+    });
+
+    const tocData = [
+      { id: 'interactive-simulator', title: '3초 신경계 접합 시뮬레이터' },
+      { id: 'sec-1', title: 'Ⅰ. 서론 — 인간과 기계 사이에 서 있는 사람들' },
+      { id: 'sec-2', title: 'Ⅱ. 의공사의 개념과 직업적 위치' },
+      { id: 'sec-3', title: 'Ⅲ. 의공사의 신체 — 정밀함을 얻기 위해 손을 버린 사람들' },
+      { id: 'sec-4', title: 'Ⅳ. 기륜 설치 수술 — 3초의 절대적인 제한' },
+      { id: 'sec-5', title: 'Ⅴ. 수술 실패 — 의공사와 환자 사이의 비극' },
+      { id: 'sec-6', title: 'Ⅵ. 의공사의 실력과 고객들의 선택' },
+      { id: 'sec-7', title: 'Ⅶ. 기륜의 종류에 따른 의공사의 고생' },
+      { id: 'sec-8', title: 'Ⅷ. 칩 이식 수술 — 뇌에 직접 개입하는 기술' },
+      { id: 'sec-9', title: 'Ⅸ. 칩의 종류와 설치 난이도' },
+      { id: 'sec-10', title: 'Ⅹ. 기륜과 칩의 차이 — 육체와 정신을 나누는 기술' },
+      { id: 'sec-11', title: 'Ⅺ. 관찰자의 견해 — 의공사라는 직업의 모순' },
+      { id: 'sec-12', title: 'Ⅻ. 최종 결론 및 관찰 기록' },
+      { id: 'sec-end', title: '추가 조사 필요 항목 및 비고' }
+    ];
+
+    const desktopTocNav = document.getElementById('desktop-toc-nav');
+    const mobileTocNav = document.getElementById('mobile-toc-nav');
+    const mobileDrawer = document.getElementById('mobile-drawer');
+    const mobileDrawerBackdrop = document.getElementById('mobile-drawer-backdrop');
+
+    function closeMobileDrawer() {
+      mobileDrawer.classList.add('-translate-x-full');
+      mobileDrawerBackdrop.classList.add('hidden');
+    }
+
+    tocData.forEach(item => {
+      const linkClass = 'block px-2.5 py-1.5 rounded text-paper-muted dark:text-slate-400 hover:text-amber-700 dark:hover:text-amber-400 hover:bg-amber-500/10 transition truncate';
+      const dLink = document.createElement('a');
+      dLink.href = `#${item.id}`;
+      dLink.textContent = item.title;
+      dLink.className = linkClass;
+      dLink.onclick = () => soundFx.click();
+      desktopTocNav.appendChild(dLink);
+
+      const mLink = document.createElement('a');
+      mLink.href = `#${item.id}`;
+      mLink.textContent = item.title;
+      mLink.className = linkClass;
+      mLink.onclick = () => { soundFx.click(); closeMobileDrawer(); };
+      mobileTocNav.appendChild(mLink);
+    });
+
+    document.getElementById('mobile-toc-toggle').addEventListener('click', () => {
+      mobileDrawer.classList.remove('-translate-x-full');
+      mobileDrawerBackdrop.classList.remove('hidden');
+    });
+    mobileDrawerBackdrop.addEventListener('click', closeMobileDrawer);
+
+    const readingProgress = document.getElementById('reading-progress');
+    const tocPercentBadge = document.getElementById('toc-percent-badge');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+      readingProgress.style.width = pct + '%';
+      if (tocPercentBadge) tocPercentBadge.textContent = pct + '%';
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.06 });
+    document.querySelectorAll('.doc-section').forEach(sec => observer.observe(sec));
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-label').textContent = isDark ? '종이 서류 모드' : '다크 터미널 모드';
+    }
+
+    const accessDeniedToast = document.getElementById('access-denied-toast');
+    let deniedToastTimer = null;
+    function triggerAccessDenied(targetEl) {
+      soundFx.accessDenied();
+      if (targetEl) {
+        targetEl.classList.remove('denied-shake');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('denied-shake');
+      }
+      const redactLabel = document.getElementById('redact-label');
+      if (redactLabel) redactLabel.textContent = '권한 부족 (잠금됨)';
+      if (accessDeniedToast) {
+        accessDeniedToast.classList.remove('opacity-0', 'translate-y-3');
+        clearTimeout(deniedToastTimer);
+        deniedToastTimer = setTimeout(() => {
+          accessDeniedToast.classList.add('opacity-0', 'translate-y-3');
+          if (redactLabel) redactLabel.textContent = '기밀 잠금 (해제 불가)';
+        }, 2400);
+      }
+    }
+
+    function filterCategory(cat) {
+      document.querySelectorAll('.cat-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-600', 'text-white', 'font-bold');
+        btn.classList.add('bg-paper-card', 'dark:bg-slate-800');
+      });
+      event.currentTarget.classList.add('bg-amber-600', 'text-white', 'font-bold');
+      event.currentTarget.classList.remove('bg-paper-card', 'dark:bg-slate-800');
+
+      document.querySelectorAll('.cat-block').forEach(block => {
+        if (cat === 'all' || block.dataset.cat === cat) block.style.display = 'block';
+        else block.style.display = 'none';
+      });
+    }
+
+    function toggleCheckItem(li) {
+      li.classList.toggle('opacity-60');
+      li.querySelector('.item-text').classList.toggle('line-through');
+    }
+
+    // 3초 신경계 접합 시뮬레이터 로직
+    const surgeryConfigs = {
+      daily_girun: {
+        title: '일상용 기륜 — 단일 신경계 접합 (난이도: 하)',
+        rest: '휴식 필요: 불필요',
+        limit: 3.0,
+        limitLabel: '3.00 초 (표준 제한)',
+        cost: '최소 비용: 100만 원 (~$756.43)',
+        color: '#10b981',
+        nodes: [[110, 150]],
+        quote: '"상당수의 일상용 기륜은 신경계와 연결해야 하는 부분이 단 하나뿐이라 의공사들이 가장 선호하는 수술이다."',
+        desc: '작업이 단순하여 의공사들이 편안하게 진행하지만, 단 하나의 신경 접합이라도 3초를 넘기거나 오차가 나면 환자에게 동일한 위험이 닥칩니다.',
+        failDesc: '단일 신경 연결 과정에서 1cm 미세 떨림이 발생해 3초 임계 시간을 초과했습니다! 마취를 뚫는 극심한 신경통으로 환자는 최소 5년간 정상 생활이 불가능한 상태에 빠집니다.'
+      },
+      info_girun: {
+        title: '정보용 기륜 — 칩 원격 연계형 (난이도: 중하)',
+        rest: '휴식 필요: 칩 유무에 따라 상이',
+        limit: 3.0,
+        limitLabel: '3.00 초 (직접 연결 최소화)',
+        cost: '비용: 칩 보유 시 상대적 수월',
+        color: '#06b6d4',
+        nodes: [[95, 130], [125, 130]],
+        quote: '"칩이 기륜을 통제하고, 정보용 기륜은 그 통제에 따라 작동하기 때문에 직접적인 신경계 연결 작업을 상당 부분 생략할 수 있다."',
+        desc: '이미 칩이 설치되어 정상 작동하는 고객이라면 일반 의사와 크게 다르지 않을 만큼 수월합니다. 칩이 없는 고객은 직접 신경 연결이 필요합니다.',
+        failDesc: '칩 미보유 환자의 신경계 직접 접합 중 시간 초과가 발생했습니다. 신경 신호 역류로 인해 환자에게 극심한 신경 손상 후유증이 남았습니다.'
+      },
+      combat_girun: {
+        title: '전투용 기륜 — 다중 신경계 복합 접합 (난이도: 최상)',
+        rest: '수술 후 휴식: 필수 (약 30분)',
+        limit: 3.0,
+        limitLabel: '3.00 초 (다중 신경 동시 압박)',
+        cost: '비용: 고가 (고성능 비례)',
+        color: '#ef4444',
+        nodes: [[75, 120], [145, 120], [75, 150], [145, 150], [75, 180], [145, 180]],
+        quote: '"기륜 하나를 설치하는 데에도 여러 개의 신경 연결 작업이 요구되며, 수술이 끝나면 다른 고객을 내보내고 약 30분 정도 휴식을 취한다."',
+        desc: '의공사들이 가장 꺼리는 수술입니다. 다수의 신경을 3초 안에 오차 없이 연결해야 하며, 극도의 정신적 피로 때문에 수술 직후 30분간 문을 닫고 휴식합니다.',
+        failDesc: '다중 신경 접합 도중 피로 누적으로 제한 시간 3초를 초과했습니다! 환자는 최소 5년간 사고와 일상생활이 불가능한 폐인이 되며, 일부 비양심적 의공사는 환불 없이 환자를 바깥에 내팽개칩니다.'
+      },
+      overlay_girun: {
+        title: '신체 덮어 씌우기형 기륜 — 외피 결합 방식 (난이도: 하~중)',
+        rest: '휴식 필요: 선택적',
+        limit: 6.0,
+        limitLabel: '3.00 ~ 6.00 초 (보존형 여유)',
+        cost: '비용: 기본형 대비 합리적',
+        color: '#34d399',
+        nodes: [[68, 150], [152, 150]],
+        quote: '"기존 신체를 완전히 제거하지 않더라도 연결 과정에 요구되는 시간은 3초에서 6초 정도로 늘어나는 데 그친다."',
+        desc: '기존 신체 조직을 제거하지 않고 외부에 덮어 씌우는 형태라 위험이 덜하지만, 신경 연결 허용 시간은 고작 3~6초에 불과해 방심할 수 없습니다.',
+        failDesc: '기존 신체를 보존하는 방식임에도 6초 한계 시간을 넘겼습니다. 신경계 거부 반응이 마취제를 뚫고 발현하여 환자가 극심한 고통에 빠집니다.'
+      },
+      info_chip: {
+        title: '정보용 칩 — 뇌 뉴런 직접 이식 & 기억 제어 (난이도: 중상)',
+        rest: '주의 사항: 외부 해킹 취약점',
+        limit: 3.0,
+        limitLabel: '3.00 초 (뇌 뉴런 접합)',
+        cost: '비용: 고가 (정밀 뇌수술)',
+        color: '#38bdf8',
+        nodes: [[102, 50], [118, 50], [110, 64]],
+        quote: '"뇌의 기억 저장고를 자유롭게 제어할 수 있도록 해 주지만, 능숙한 해커에게 해킹당하면 신체와 정신을 조종당해 자살에 이를 수도 있다."',
+        desc: '원격 정보 체계 연결 및 기억의 영구 보존·선택적 삭제 기능을 제공합니다. 뉴런 연결 실수 시 뇌 기능이 영구 손상됩니다.',
+        failDesc: '뇌 뉴런 접합 위치에 미세 오차가 발생했습니다! 기억 관리 영역뿐만 아니라 감정 회로가 영구 파괴되어 환자는 평생 기쁨·슬픔·분노·애정을 느끼지 못하게 됩니다.'
+      },
+      combat_chip: {
+        title: '전투용 칩 — 연산력·반응속도 극대화 (난이도: 최상)',
+        rest: '연계 필수: 전투용 기륜 제어용',
+        limit: 3.0,
+        limitLabel: '3.00 초 (고밀도 뉴런 연결)',
+        cost: '비용: 최고가',
+        color: '#a855f7',
+        nodes: [[98, 46], [122, 46], [98, 62], [122, 62], [110, 54]],
+        quote: '"전투용 기륜이 육체를 강화한다면, 전투용 칩은 강화된 육체를 통제할 수 있도록 뇌의 연산력과 반응 속도를 보강한다."',
+        desc: '칩 중 설치 난이도가 가장 높습니다. 뇌의 정보 처리 및 연산력을 극한으로 끌어올려 전투용 기륜의 초고속 움직임을 통제하게 합니다.',
+        failDesc: '고밀도 전투 연산 뉴런 연결 중 실패가 발생했습니다! 뇌의 감정 기능이 영구적으로 소실되어 어떠한 감정적 반응도 되찾을 수 없는 상태가 되었습니다.'
+      }
+    };
+
+    let activeSurgeryKey = 'daily_girun';
+    let simTimerId = null;
+    let simFailedState = false;
+
+    const implantNodesLayer = document.getElementById('implant-nodes-layer');
+    const nervousSystem = document.getElementById('nervous-system');
+    const brainNode = document.getElementById('brain-node');
+    const scanStatusCode = document.getElementById('scan-status-code');
+    const timeLimitVal = document.getElementById('time-limit-val');
+    const surgeryCostBadge = document.getElementById('surgery-cost-badge');
+    const timerReadout = document.getElementById('timer-readout');
+    const timerProgressBar = document.getElementById('timer-progress-bar');
+    const diagBox = document.getElementById('diagnostic-box');
+    const diagBadge = document.getElementById('diag-stage-badge');
+    const diagRisk = document.getElementById('diag-risk-rate');
+    const diagQuote = document.getElementById('diag-quote');
+    const diagDesc = document.getElementById('diag-desc');
+    const waveHzLabel = document.getElementById('wave-hz-label');
+
+    function renderSurgeryNodes(cfg, isFailed = false) {
+      implantNodesLayer.innerHTML = '';
+      const fillCol = isFailed ? '#ef4444' : cfg.color;
+      cfg.nodes.forEach(([cx, cy]) => {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', cx);
+        c.setAttribute('cy', cy);
+        c.setAttribute('r', '4.2');
+        c.setAttribute('fill', fillCol);
+        c.setAttribute('stroke', '#ffffff');
+        c.setAttribute('stroke-width', '1');
+        implantNodesLayer.appendChild(c);
+      });
+    }
+
+    function selectSurgeryType(key, btnEl) {
+      if (simTimerId) clearInterval(simTimerId);
+      activeSurgeryKey = key;
+      simFailedState = false;
+      const cfg = surgeryConfigs[key];
+
+      document.querySelectorAll('.surg-btn').forEach(b => {
+        b.classList.remove('active', 'bg-amber-600', 'text-white', 'font-bold', 'border-amber-500');
+        b.classList.add('bg-slate-200', 'dark:bg-slate-800', 'border-transparent');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active', 'bg-amber-600', 'text-white', 'font-bold', 'border-amber-500');
+        btnEl.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'border-transparent');
+      }
+
+      nervousSystem.setAttribute('stroke', cfg.color);
+      brainNode.setAttribute('fill', cfg.color + '33');
+      scanStatusCode.textContent = 'READY // CALIBRATED';
+      scanStatusCode.className = 'text-emerald-600 dark:text-emerald-400 font-bold';
+      timeLimitVal.textContent = cfg.limitLabel;
+      surgeryCostBadge.textContent = cfg.cost;
+
+      timerReadout.textContent = `0.00s / ${cfg.limit.toFixed(2)}s`;
+      timerReadout.className = 'text-base font-extrabold text-emerald-600 dark:text-emerald-400';
+      timerProgressBar.style.width = '0%';
+      timerProgressBar.className = 'h-full bg-emerald-500 transition-none';
+
+      diagBox.className = 'p-4 rounded border border-emerald-600/40 bg-emerald-950/10 transition-colors duration-300';
+      diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400';
+      diagBadge.textContent = cfg.title;
+      diagRisk.textContent = cfg.rest;
+      diagQuote.textContent = cfg.quote;
+      diagDesc.textContent = cfg.desc;
+      waveHzLabel.textContent = '0.00mm TREMOR // GIRUN HAND LOCKED';
+      waveHzLabel.className = 'text-emerald-500';
+
+      renderSurgeryNodes(cfg, false);
+    }
+
+    function runSurgicalSimulation(isSuccess) {
+      if (simTimerId) clearInterval(simTimerId);
+      soundFx.click();
+      const cfg = surgeryConfigs[activeSurgeryKey];
+      const limit = cfg.limit;
+      const targetTime = isSuccess ? (limit * 0.72) : (limit + 0.85);
+      let elapsed = 0;
+      const step = 0.05;
+
+      simFailedState = !isSuccess;
+      scanStatusCode.textContent = 'OPERATING // IN PROGRESS';
+      scanStatusCode.className = 'text-amber-500 font-bold animate-pulse';
+
+      simTimerId = setInterval(() => {
+        elapsed += step;
+        const pct = Math.min(100, (elapsed / limit) * 100);
+        timerProgressBar.style.width = pct + '%';
+        timerReadout.textContent = `${elapsed.toFixed(2)}s / ${limit.toFixed(2)}s`;
+
+        if (elapsed > limit) {
+          timerReadout.className = 'text-base font-extrabold text-red-500 animate-pulse';
+          timerProgressBar.className = 'h-full bg-red-600 transition-none';
+        }
+
+        if (elapsed >= targetTime) {
+          clearInterval(simTimerId);
+          simTimerId = null;
+
+          if (isSuccess) {
+            soundFx.successBeep();
+            scanStatusCode.textContent = 'SUCCESS // LINK ESTABLISHED';
+            scanStatusCode.className = 'text-emerald-500 font-bold';
+            diagBox.className = 'p-4 rounded border border-emerald-500/60 bg-emerald-950/20 transition-colors duration-300';
+            diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400';
+            diagBadge.textContent = `접합 성공 (${elapsed.toFixed(2)}초 완료 — 임계 시간 내 정밀 연결)`;
+            diagQuote.textContent = '"신중히. 정확히. 신속히. — 의공사의 기륜 손이 오차 없이 신경 접합을 완료했습니다."';
+            diagDesc.textContent = cfg.desc;
+            waveHzLabel.textContent = '0.00mm TREMOR // PERFECT SYNC';
+            waveHzLabel.className = 'text-emerald-500';
+            renderSurgeryNodes(cfg, false);
+          } else {
+            soundFx.accessDenied();
+            scanStatusCode.textContent = 'CRITICAL FAILURE // NEURAL SHOCK';
+            scanStatusCode.className = 'text-red-500 font-bold animate-pulse';
+            nervousSystem.setAttribute('stroke', '#ef4444');
+            brainNode.setAttribute('fill', 'rgba(239, 68, 68, 0.45)');
+            diagBox.className = 'p-4 rounded border border-red-600/70 bg-red-950/25 transition-colors duration-300';
+            diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400';
+            diagBadge.textContent = `수술 실패 (${elapsed.toFixed(2)}초 경과 — 임계 시간 초과 및 신경 손상)`;
+            diagQuote.textContent = '"그 3초를 넘기는 순간 환자는 돌이킬 수 없는 고통에 빠질 수 있다."';
+            diagDesc.textContent = cfg.failDesc;
+            waveHzLabel.textContent = '10.4mm TREMOR // NEURAL REJECTION';
+            waveHzLabel.className = 'text-red-500 font-bold';
+            renderSurgeryNodes(cfg, true);
+          }
+        }
+      }, 30);
+    }
+
+    // 실시간 파형 캔버스
+    const canvas = document.getElementById('neural-wave-canvas');
+    const ctx = canvas.getContext('2d');
+    let wavePhase = 0;
+
+    function resizeWaveCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(200, rect.width - 24);
+      canvas.height = 56;
+    }
+    window.addEventListener('resize', resizeWaveCanvas);
+
+    function drawNeuralWave() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      const cfg = surgeryConfigs[activeSurgeryKey];
+      const strokeColor = simFailedState ? '#ef4444' : cfg.color;
+      const amplitude = simFailedState ? 20 : 11;
+      const frequency = simFailedState ? 0.15 : 0.06;
+      const chaos = simFailedState ? 10 : 0.4;
+
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let x = 0; x < w; x++) {
+        const noise = (Math.random() - 0.5) * chaos;
+        const y = (h / 2) + Math.sin(x * frequency + wavePhase) * amplitude + noise;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      wavePhase += simFailedState ? 0.25 : 0.08;
+      requestAnimationFrame(drawNeuralWave);
+    }
+
+    window.addEventListener('load', () => {
+      resizeWaveCanvas();
+      selectSurgeryType('daily_girun', document.querySelector('.surg-btn'));
+      drawNeuralWave();
+    });
+  </script>
+</body>
+</html>
