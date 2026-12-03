@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>기밀 관찰 기록: 기륜(機輪) — 관찰학자 베라 반스</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: JetBrains Mono, Noto Serif KR, Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,800;1,400&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'monospace'],
+            serif: ['"Noto Serif KR"', 'serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            terminal: {
+              bg: '#090b0f',
+              paper: '#10141d',
+              card: '#161b26',
+              border: '#262f40',
+              accent: '#d97706',
+              danger: '#dc2626',
+              variant: '#06b6d4',
+            },
+            paper: {
+              bg: '#e5e0d5',
+              sheet: '#f4f0e6',
+              card: '#eae4d7',
+              border: '#c7beae',
+              ink: '#1c1917',
+              muted: '#57534e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 20, 30, 0.4); }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d97706; }
+
+    .scanlines {
+      background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.18) 50%, rgba(0,0,0,0.18));
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+    .paper-texture {
+      background-image: radial-gradient(rgba(120, 113, 108, 0.08) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    .vignette {
+      box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    /* 검열 블록 (███) 영구 잠금 스타일 */
+    .redacted-block {
+      position: relative;
+      display: inline-block;
+      background-color: #1e293b;
+      color: #1e293b;
+      padding: 0 6px;
+      border-radius: 2px;
+      cursor: not-allowed;
+      transition: all 0.2s ease;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      user-select: none;
+    }
+    .dark .redacted-block { background-color: #cbd5e1; color: #cbd5e1; }
+    .redacted-block:hover { border-color: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.45); }
+
+    @keyframes access-denied-shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+    .denied-shake {
+      animation: access-denied-shake 0.35s ease-in-out;
+      border-color: #ef4444 !important;
+      color: #ef4444 !important;
+    }
+
+    @keyframes glitch-skew {
+      0% { transform: skew(0deg); }
+      20% { transform: skew(-4deg); }
+      40% { transform: skew(3deg); }
+      60% { transform: skew(-1deg); }
+      80% { transform: skew(2deg); }
+      100% { transform: skew(0deg); }
+    }
+    .glitch-hover:hover { animation: glitch-skew 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite; }
+
+    .doc-section {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .doc-section.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes neural-pulse {
+      0%, 100% { stroke-opacity: 0.4; }
+      50% { stroke-opacity: 1; }
+    }
+    .neural-line { animation: neural-pulse 2.2s infinite ease-in-out; }
+
+    input[type=range].chrome-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type=range].chrome-slider::-webkit-slider-runnable-track {
+      height: 6px; border-radius: 3px; background: #334155;
+    }
+    input[type=range].chrome-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      height: 18px; width: 18px; border-radius: 3px;
+      background: #d97706; border: 2px solid #fff;
+      margin-top: -6px; box-shadow: 0 0 10px rgba(217, 119, 6, 0.7);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+    input[type=range].chrome-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+    .click-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217,119,6,0.5) 0%, rgba(217,119,6,0) 70%);
+      transform: scale(0);
+      animation: ripple-effect 0.55s linear forwards;
+      pointer-events: none;
+      z-index: 99;
+    }
+    @keyframes ripple-effect {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .doc-section { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-paper-bg text-paper-ink dark:bg-terminal-bg dark:text-slate-200 font-serif antialiased selection:bg-amber-600 selection:text-white transition-colors duration-300 overflow-x-hidden">
+
+  <!-- CRT 스캔라인 및 비네팅 오버레이 -->
+  <div class="fixed inset-0 scanlines opacity-40 dark:opacity-100 z-40 pointer-events-none no-print"></div>
+  <div class="fixed inset-0 vignette hidden dark:block z-40 pointer-events-none no-print"></div>
+
+  <!-- 초기 진입 기밀 문서 복호화 인트로 오버레이 -->
+  <div id="decryption-overlay" class="fixed inset-0 z-50 bg-[#06080b] text-amber-500 font-mono flex flex-col items-center justify-center p-6 transition-opacity duration-700 no-print">
+    <div class="max-w-lg w-full border border-amber-500/40 bg-[#0c1017] p-6 sm:p-8 rounded shadow-2xl relative overflow-hidden">
+      <div class="flex items-center justify-between text-xs text-slate-400 border-b border-slate-800 pb-3 mb-5">
+        <span>ARCHIVE TERMINAL // SEC-LVL-4</span>
+        <span class="text-red-500 animate-pulse">● ENCRYPTED</span>
+      </div>
+
+      <div class="space-y-3 mb-6">
+        <div class="text-xs text-amber-400/80">TARGET FILE: <span class="text-slate-200">OBS_LOG_GIRUN_VB.DOC</span></div>
+        <div class="text-lg sm:text-xl font-bold tracking-wider text-white" id="decrypt-title">기밀 관찰 기록 복호화 중...</div>
+        <div class="text-xs text-slate-400 h-14 overflow-hidden leading-relaxed" id="decrypt-console">
+          > 외부 세계 관찰 기록 아카이브 연결 중...<br>
+          > 작성자 서명 검증: Vera Barnes [인증됨]<br>
+          > 신경계 오염 경고 프로토콜 활성화...
+        </div>
+      </div>
+
+      <div class="w-full bg-slate-900 h-2 rounded overflow-hidden border border-slate-700 mb-3">
+        <div id="decrypt-bar" class="bg-amber-500 h-full w-0 transition-all duration-75"></div>
+      </div>
+      <div class="flex justify-between items-center text-xs text-slate-400">
+        <span id="decrypt-percent" class="font-bold text-amber-400">0%</span>
+        <button type="button" id="skip-intro-btn" onclick="soundFx.click(); dismissIntroOverlay(true);" class="px-3.5 py-2 bg-amber-600/20 hover:bg-amber-600 hover:text-white text-amber-300 font-bold rounded border border-amber-500/60 transition-colors cursor-pointer shadow-lg glitch-hover">
+          SKIP DECRYPTION [ESC]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 고정 아카이브 헤더 -->
+  <header class="sticky top-0 z-30 bg-paper-sheet/95 dark:bg-terminal-paper/95 backdrop-blur-md border-b border-paper-border dark:border-terminal-border transition-colors duration-300 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <button id="mobile-toc-toggle" aria-label="목차 열기" onclick="soundFx.click()" class="lg:hidden p-2 rounded border border-paper-border dark:border-slate-700 hover:bg-amber-500/10 text-amber-700 dark:text-amber-400 cursor-pointer">
+          <i class="fa-solid fa-bars-staggered"></i>
+        </button>
+        <div class="flex items-center gap-2 font-mono text-xs sm:text-sm">
+          <span class="px-2 py-0.5 bg-red-600/15 text-red-700 dark:text-red-400 border border-red-600/40 rounded font-bold">CLASSIFIED</span>
+          <span class="hidden sm:inline text-slate-500 dark:text-slate-400">DOC-ID:</span>
+          <span class="font-semibold tracking-tight">GIRUN-機輪-09</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 font-mono text-xs">
+        <button onclick="soundFx.click(); toggleAmbientBgm();" id="bgm-toggle-btn" title="다크 앰비언트 BGM ON/OFF" class="px-2.5 py-1.5 rounded border border-cyan-600/40 bg-cyan-950/20 text-cyan-800 dark:text-cyan-400 flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-compact-disc animate-spin" id="bgm-icon"></i>
+          <span id="bgm-label">BGM: OFF</span>
+        </button>
+        <button onclick="soundFx.click(); toggleAudioEngine();" id="audio-toggle-btn" title="효과음 ON/OFF" class="px-2.5 py-1.5 rounded border border-amber-600/40 bg-amber-600/15 text-amber-800 dark:text-amber-400 flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-volume-high" id="audio-icon"></i>
+          <span class="hidden md:inline" id="audio-label">SFX: ON</span>
+        </button>
+        <button id="toggle-redact-btn" onclick="soundFx.click(); triggerAccessDenied(this);" title="최고 보안 등급 잠금 — 열람 불가" class="px-2.5 py-1.5 rounded border border-red-800/40 dark:border-red-500/40 bg-red-950/10 text-red-800 dark:text-red-400 flex items-center gap-1.5 transition cursor-not-allowed">
+          <i class="fa-solid fa-lock" id="redact-icon"></i>
+          <span class="hidden md:inline" id="redact-label">기밀 잠금 (해제 불가)</span>
+        </button>
+        <button id="theme-toggle-btn" onclick="soundFx.terminalSwitch(); toggleTheme();" title="다크 터미널 / 라이트 서류 모드 전환" class="px-2.5 py-1.5 rounded border border-paper-border dark:border-slate-700 hover:border-amber-500 text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+          <i class="fa-solid fa-moon inline dark:hidden text-slate-700"></i>
+          <span class="hidden sm:inline" id="theme-label">종이 서류 모드</span>
+        </button>
+        <button onclick="soundFx.click(); window.print();" title="보고서 인쇄" class="hidden sm:flex px-2.5 py-1.5 rounded border border-paper-border dark:border-slate-700 hover:border-slate-500 text-slate-700 dark:text-slate-300 items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-print"></i>
+        </button>
+      </div>
+    </div>
+    <div class="w-full h-1 bg-paper-border/50 dark:bg-slate-800">
+      <div id="reading-progress" class="h-full bg-amber-600 dark:bg-amber-500 w-0 transition-all duration-100"></div>
+    </div>
+  </header>
+
+  <!-- 모바일 드로어 목차 오버레이 -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-xs no-print"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 w-72 bg-paper-sheet dark:bg-terminal-paper border-r border-paper-border dark:border-terminal-border z-50 transform -translate-x-full transition-transform duration-300 lg:hidden flex flex-col no-print">
+    <div class="p-4 border-b border-paper-border dark:border-terminal-border flex items-center justify-between font-mono text-xs">
+      <span class="font-bold text-amber-700 dark:text-amber-400">ARCHIVE INDEX // 목차</span>
+      <button id="mobile-toc-close" onclick="soundFx.click(); closeMobileDrawer();" class="p-2 text-slate-500 hover:text-red-500 cursor-pointer">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+    <nav id="mobile-toc-nav" class="flex-1 overflow-y-auto p-3 space-y-1 font-sans text-xs"></nav>
+  </aside>
+
+  <!-- 메인 레이아웃 컨테이너 -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col lg:flex-row gap-8">
+    <aside class="hidden lg:block w-72 shrink-0 no-print">
+      <div class="sticky top-20 bg-paper-sheet/90 dark:bg-terminal-paper/90 border border-paper-border dark:border-terminal-border rounded-md p-4 shadow-lg backdrop-blur-xs">
+        <div class="flex items-center justify-between border-b border-paper-border dark:border-slate-800 pb-2.5 mb-3 font-mono text-xs">
+          <span class="font-bold tracking-wider text-amber-800 dark:text-amber-400">DOCUMENT INDEX</span>
+          <span id="toc-percent-badge" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[11px]">0%</span>
+        </div>
+        <nav id="desktop-toc-nav" class="space-y-1 max-h-[calc(100vh-12rem)] overflow-y-auto pr-1 font-sans text-xs"></nav>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0">
+      <article class="bg-paper-sheet dark:bg-terminal-paper paper-texture border border-paper-border dark:border-terminal-border rounded-md shadow-2xl p-6 sm:p-10 md:p-14 relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-paper-ink/80 dark:border-slate-600 pb-6 mb-8 relative">
+          <div>
+            <div class="font-mono text-xs tracking-widest uppercase text-amber-800 dark:text-amber-400 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-folder-open"></i>
+              <span>EXTERNAL WORLD OBSERVATION ARCHIVE</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-paper-ink dark:text-white mb-2">
+              기륜(機輪)
+            </h1>
+            <p class="text-sm sm:text-base font-medium text-paper-muted dark:text-slate-300">
+              일부 세계에서 '크롬(Chrome)', '임플란트(Implant)'로 불리는 신체 증강 기술에 대한 관찰 기록
+            </p>
+          </div>
+          <div class="self-start sm:self-center shrink-0">
+            <div class="classified-stamp px-4 py-2 text-red-700 dark:text-red-500 font-mono font-extrabold text-xs sm:text-sm text-center rounded-xs">
+              TOP SECRET<br>
+              <span class="text-[10px] tracking-normal font-normal">NEURAL CONTAMINATION HAZARD</span>
+            </div>
+          </div>
+        </div>
+
+        <section class="mb-10 bg-paper-card/80 dark:bg-terminal-card/90 border border-paper-border dark:border-terminal-border rounded p-4 sm:p-5 font-mono text-xs sm:text-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-6">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 border-b border-paper-border/60 dark:border-slate-800 pb-2">
+              <span class="text-paper-muted dark:text-slate-400 w-24 shrink-0">작성자:</span>
+              <span class="font-semibold text-paper-ink dark:text-slate-100">관찰학자 베라 반스(Vera Barnes)</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 border-b border-paper-border/60 dark:border-slate-800 pb-2">
+              <span class="text-paper-muted dark:text-slate-400 w-24 shrink-0">소속:</span>
+              <span>
+                <span class="redacted-block" title="최고 보안 등급 잠금 (해제 불가)" onclick="triggerAccessDenied(this)">███</span>
+                <span class="text-[11px] text-red-700 dark:text-red-400 ml-2 no-print">(검열됨 · 해제 불가)</span>
+              </span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 border-b border-paper-border/60 dark:border-slate-800 pb-2 md:border-b-0 md:pb-0">
+              <span class="text-paper-muted dark:text-slate-400 w-24 shrink-0">분류:</span>
+              <span class="text-amber-800 dark:text-amber-400 font-medium">기술 문명 / 인체 개조 / 신경계 오염 / 사회적 재난</span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+              <span class="text-paper-muted dark:text-slate-400 w-24 shrink-0">문서 성격:</span>
+              <span class="text-paper-ink dark:text-slate-200">외부 세계 관찰 기록 및 현지 자료 종합 보고서</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 신경계 오염도 & 설치 개수 시뮬레이터 -->
+        <section id="interactive-simulator" class="mb-12 bg-paper-card dark:bg-[#0d111a] border-2 border-amber-700/40 dark:border-amber-500/40 rounded-md p-5 sm:p-6 shadow-inner no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-paper-border dark:border-slate-800 pb-4 mb-5">
+            <div>
+              <div class="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-wave-square"></i>
+                <span>INTERACTIVE DIAGNOSTIC TERMINAL // 기륜 신경계 부하 시뮬레이터</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-bold font-sans mt-0.5 text-paper-ink dark:text-white">
+                기륜(機輪) 설치 수에 따른 인체·신경계 변이 분석
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-5 flex flex-col items-center justify-center bg-paper-sheet/70 dark:bg-[#080a0f] border border-paper-border dark:border-slate-800 rounded p-4 relative">
+              <div class="absolute top-2.5 left-3 font-mono text-[10px] text-slate-500">
+                SUBJECT SCAN // <span id="scan-status-code" class="text-emerald-600 dark:text-emerald-400 font-bold">NORMAL</span>
+              </div>
+              <svg id="body-diagram-svg" viewBox="0 0 220 280" class="w-48 h-60 sm:w-52 sm:h-64 overflow-visible">
+                <defs>
+                  <filter id="glow-amber" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                  <filter id="glow-red" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="4.5" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+                <g id="human-silhouette" stroke="#64748b" stroke-width="1.5" fill="rgba(100, 116, 139, 0.08)">
+                  <circle cx="110" cy="36" r="20" />
+                  <path d="M98,56 L122,56 L142,74 L136,155 L84,155 L78,74 Z" />
+                  <path d="M78,74 L52,125 L44,168 L56,171 L68,130 L82,95" />
+                  <path d="M142,74 L168,125 L176,168 L164,171 L152,130 L138,95" />
+                  <path d="M86,155 L80,215 L76,265 L92,265 L98,215 L106,162" />
+                  <path d="M134,155 L140,215 L144,265 L128,265 L122,215 L114,162" />
+                </g>
+                <g id="nervous-system" stroke="#10b981" stroke-width="1.8" fill="none" class="neural-line">
+                  <circle id="brain-node" cx="110" cy="34" r="9" fill="rgba(16, 185, 129, 0.25)" />
+                  <line x1="110" y1="43" x2="110" y2="152" stroke-width="2.5" />
+                  <polyline points="110,72 80,78 58,125 49,165" />
+                  <polyline points="110,72 140,78 162,125 171,165" />
+                  <polyline points="110,152 93,165 88,215 84,260" />
+                  <polyline points="110,152 127,165 132,215 136,260" />
+                </g>
+                <g id="girun-nodes-layer"></g>
+              </svg>
+              <div class="w-full mt-2 pt-2 border-t border-paper-border dark:border-slate-800 flex justify-between font-mono text-[11px] text-slate-500">
+                <span>생체 에너지 소모율</span>
+                <span id="energy-consumption-val" class="font-bold text-paper-ink dark:text-slate-200">100% (기본 대사)</span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-4 font-sans">
+              <div class="bg-paper-sheet/80 dark:bg-terminal-card border border-paper-border dark:border-slate-800 rounded p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="girun-count-slider" class="text-xs sm:text-sm font-bold text-paper-ink dark:text-slate-200">
+                    신체 내 설치된 기륜(機輪) 수량 조절
+                  </label>
+                  <div class="font-mono text-lg sm:text-xl font-extrabold text-amber-700 dark:text-amber-400">
+                    <span id="girun-count-display">0</span> <span class="text-xs font-normal text-slate-500">/ 60 개</span>
+                  </div>
+                </div>
+
+                <input id="girun-count-slider" type="range" min="0" max="60" value="0" class="w-full chrome-slider my-2">
+
+                <div class="flex justify-between font-mono text-[10px] text-slate-500 mt-1">
+                  <span>0 (순수 육체)</span>
+                  <span class="text-amber-600 dark:text-amber-400">1~19 (기륜의존증)</span>
+                  <span class="text-red-600 dark:text-red-400 font-bold">20+ (외줄타기/광증)</span>
+                  <span>60 (극한치)</span>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-paper-border/60 dark:border-slate-800 font-mono text-[11px]">
+                  <button type="button" onclick="soundFx.click(); setPreset('normal', 0)" class="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-amber-500/20 transition cursor-pointer">일반인 (0개)</button>
+                  <button type="button" onclick="soundFx.click(); setPreset('combat12', 12)" class="px-2 py-1 rounded bg-sky-950/30 text-sky-700 dark:text-sky-300 border border-sky-600/30 hover:bg-sky-500/20 transition cursor-pointer">일반 전투원 (12개)</button>
+                  <button type="button" onclick="soundFx.click(); setPreset('warning', 20)" class="px-2 py-1 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 hover:bg-amber-500/30 transition cursor-pointer">경고 임계점 (20개)</button>
+                  <button type="button" onclick="soundFx.click(); setPreset('psychosis', 35)" class="px-2 py-1 rounded bg-red-500/20 text-red-700 dark:text-red-300 hover:bg-red-500/30 transition cursor-pointer">기륜광증 발현 (35개)</button>
+                  <button type="button" onclick="soundFx.click(); setPreset('variant1pct', 45)" class="px-2 py-1 rounded bg-cyan-950/30 text-cyan-700 dark:text-cyan-300 border border-cyan-600/40 hover:bg-cyan-500/20 transition cursor-pointer">이질적 변이 1% (45개)</button>
+                </div>
+              </div>
+
+              <div id="diagnostic-box" class="p-4 rounded border border-emerald-600/40 bg-emerald-950/10 transition-colors duration-300">
+                <div class="flex items-center justify-between mb-1">
+                  <span id="diag-stage-badge" class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    STAGE 0: 순수 생체 상태
+                  </span>
+                  <span id="diag-risk-rate" class="font-mono text-xs text-slate-500">광증 발현율: 0%</span>
+                </div>
+                <p id="diag-quote" class="text-xs sm:text-sm font-bold text-paper-ink dark:text-white mb-1.5">
+                  "본래 신체를 온전히 보존하고 있는 상태. 이 세계에서는 일종의 구시대적 유산처럼 취급받기도 합니다."
+                </p>
+                <p id="diag-desc" class="text-xs text-paper-muted dark:text-slate-300 leading-relaxed">
+                  기륜이 설치되지 않아 마취 저항성 설치 고통이나 기륜의존증이 존재하지 않습니다.
+                </p>
+              </div>
+
+              <div class="bg-paper-sheet/80 dark:bg-[#080a0f] border border-paper-border dark:border-slate-800 rounded p-3">
+                <div class="flex justify-between items-center font-mono text-[10px] text-slate-500 mb-1.5">
+                  <span>NEURAL REJECTION WAVEFORM // 뇌의 기륜 거부 반응 파형</span>
+                  <span id="wave-hz-label">STABLE // 12Hz</span>
+                </div>
+                <canvas id="neural-wave-canvas" class="w-full h-16 block rounded"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 보고서 원문 콘텐츠 -->
+        <div class="space-y-12 text-[15.5px] sm:text-[16.5px] leading-[1.9] tracking-[-0.01em] text-paper-ink dark:text-slate-200">
+          <!-- Ⅰ. 서론 -->
+          <section id="sec-1" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅰ.</span>
+              <span>서론 — 인간은 어디까지 자신을 바꿀 수 있는가?</span>
+            </h2>
+            <div class="space-y-4">
+              <p>내가 이 세계에 처음 발을 들였을 때, 가장 먼저 눈에 들어온 것은 사람들이었다.</p>
+              <p>정확히 말하자면, 사람들이 자신의 몸을 다루는 방식이었다.</p>
+              <p>어떤 사람은 손가락 대신 정교한 금속 집게를 달고 있었으며, 어떤 사람은 눈을 도려낸 자리에 여러 종류의 광학 장치를 설치하고 있었다. 팔다리가 없는 사람은 그것을 부끄러워하지 않았고, 심지어 자신의 본래 신체를 온전히 보존하고 있는 사람조차 그것을 일종의 불필요한 구시대적 유산처럼 취급하는 모습을 보였다.</p>
+              <p>처음에는 단순한 의체 기술이라고 생각했다.</p>
+              <p>그러나 그 생각은 오래가지 않았다.</p>
+              <p>이 세계에서 인간의 신체를 대체하거나 증강하는 행위는 단순히 장애를 극복하거나 편의를 도모하기 위한 의료 행위가 아니었다. 그것은 개인의 능력을 재정의하고, 사회적 지위를 결정하며, 때로는 한 인간이 얼마나 오래 살아남을 수 있는지를 좌우하는 중요한 수단이었다.</p>
+              <p>현지인들은 이를 <strong class="font-bold text-amber-800 dark:text-amber-400">기륜(機輪)</strong>이라고 불렀다.</p>
+              <p>일부 세계에서 크롬이나 임플란트라는 이름으로 알려진 것과 본질적으로 유사한 기술이다.</p>
+              <p>다만 내가 조사한 이 세계의 기륜은 일반적인 신체 보조 장치와는 상당히 다른 특성을 지니고 있었다.</p>
+              <p>기륜은 인간의 신체에 설치되어 기존 신체 능력을 보강하는 것을 넘어, 본래 인간에게 허용되지 않았던 능력까지 구현한다. 평범한 인간의 근력으로는 불가능한 힘을 내고, 인간의 눈으로는 확인할 수 없는 정보를 읽으며, 신경계와 연결되어 신체의 반응 속도까지 끌어올린다.</p>
+              <p>그렇다면 이 기술은 인류가 오랫동안 추구해 온 육체적 한계의 극복이라고 평가할 수 있을까?</p>
+              <p>나는 그렇게 생각하지 않는다.</p>
+              <p>적어도 이 세계에서 기륜은 인간에게 새로운 가능성을 제공하는 동시에, 인간이 자신의 신체를 얼마나 쉽게 포기할 수 있는지를 증명하는 기술이기도 하다.</p>
+              <p>무엇보다도 흥미로운 점은, 이 세계의 인간들이 기륜을 설치하면서도 그것이 자신들에게 어떠한 대가를 요구하는지 알고 있다는 사실이다.</p>
+              <p>그럼에도 그들은 멈추지 않는다.</p>
+              <p>이 문서는 내가 직접 확인한 사례와 현지 의료기관에서 수집한 자료, 각종 기업의 공개 자료 및 현지인들의 증언을 토대로 작성한 기륜에 대한 관찰 기록이다.</p>
+            </div>
+          </section>
+
+          <!-- Ⅱ. 기륜의 개념과 기본 원리 -->
+          <section id="sec-2" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅱ.</span>
+              <span>기륜의 개념과 기본 원리</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 기륜이란 무엇인가?</h3>
+                <div class="space-y-4">
+                  <p>기륜은 인간의 신체에 설치하는 인공 증강 장치의 총칭이다.</p>
+                  <p>단순한 보철물부터 근육과 골격을 대체하는 기계 장치, 신경계에 직접 연결되는 고성능 전투 장비에 이르기까지 그 범위가 상당히 넓다.</p>
+                  <p>기륜의 핵심 목적은 크게 두 가지다.</p>
+                  <div class="bg-paper-card/70 dark:bg-terminal-card/80 border-l-4 border-amber-600 p-4 rounded-r space-y-2 my-3">
+                    <p>첫째, 기존 신체의 기능을 보완하거나 대체하는 것.</p>
+                    <p>둘째, 기존 신체가 보유하지 못한 새로운 기능을 부여하는 것.</p>
+                  </div>
+                  <p>예를 들어 팔을 잃은 사람이 기륜을 설치하여 정상적인 팔보다 훨씬 강력한 기계 팔을 얻는 것은 전자에 해당한다. 반면 기존에 없던 추가적인 관절이나 근육 보조 장치를 설치하여 인간의 근력 한계를 넘어서는 것은 후자에 해당한다.</p>
+                  <p>흥미로운 점은 기륜이 단순히 신체 외부에 부착되는 장비가 아니라는 것이다.</p>
+                  <p>상당수의 기륜은 인체 내부에 직접 삽입되며, 신경과 근육, 혈관 및 골격에 연결된다. 일부 고성능 기륜은 신체의 여러 기관과 복합적으로 결합하여 작동하기도 한다.</p>
+                  <p>따라서 기륜은 착용하는 장비라기보다는 신체의 일부를 인공적으로 재구성하는 기술이라고 정의하는 편이 정확하다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 에너지 공급</h3>
+                <div class="space-y-4">
+                  <p>기륜의 작동에 필요한 에너지는 대개 음식물 섭취를 통해 얻는다.</p>
+                  <p>정확히는 음식물을 소화하고 대사하는 과정에서 얻은 에너지를 기륜이 활용할 수 있는 형태로 전환하여 사용하는 것으로 추정된다.</p>
+                  <p>이는 상당히 흥미로운 구조다.</p>
+                  <p>일반적인 기계 장치는 외부 전력이나 별도의 연료 공급을 필요로 한다. 그러나 이 세계의 기륜은 상당 부분 인간의 생체 활동에 의존한다.</p>
+                  <p>결국 기륜을 사용하는 인간은 자신의 몸을 유지하기 위해 음식을 섭취하는 동시에, 자신의 몸에 설치된 기계들을 작동시키기 위해서도 음식을 섭취해야 한다.</p>
+                  <p>기륜의 수가 많거나 성능이 높을수록 에너지 소비량 역시 증가하는 경향이 있다고 한다.</p>
+                  <p>이 때문에 고성능 기륜 사용자들은 일반인보다 훨씬 많은 식사를 요구하는 경우가 있으며, 일부는 일정한 영양 공급이 이루어지지 않으면 기륜의 출력이 불안정해지는 현상을 경험한다고 보고되었다.</p>
+                  <p>물론 모든 기륜이 동일한 방식으로 작동하는 것은 아니다.</p>
+                  <p>별도의 전력원을 사용하는 기륜이나 외부 에너지를 보조적으로 사용하는 기륜도 존재할 가능성이 있다. 다만 일반적인 기륜의 작동 원리는 인간의 생체 에너지를 기반으로 한다는 것이 현지에서 통용되는 설명이다.</p>
+                  <p>나는 이 부분에서 한 가지 의문을 품었다.</p>
+                  <p>인간의 신체는 본래 자기 자신을 유지하기 위해 에너지를 소비한다. 그런데 기륜은 그 에너지의 일부를 추가적으로 요구한다.</p>
+                  <p>그렇다면 기륜 사용자는 자신의 생존을 위한 에너지와 자신의 증강을 위한 에너지 사이에서 끊임없이 균형을 유지해야 하는 것이 아닐까?</p>
+                  <p>이러한 의문은 후술할 기륜광증을 이해하는 데에도 중요한 단서가 되었다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 기륜과 칩의 차이</h3>
+                <div class="space-y-4">
+                  <p>현지인들은 기륜과 칩을 명확하게 구분한다.</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3 font-sans text-sm">
+                    <div class="p-4 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                      <div class="font-mono text-xs text-amber-700 dark:text-amber-400 font-bold mb-1">HARDWARE // 기륜(機輪)</div>
+                      <p class="font-semibold">기륜은 육체적인 증강을 담당한다.</p>
+                    </div>
+                    <div class="p-4 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                      <div class="font-mono text-xs text-sky-700 dark:text-sky-400 font-bold mb-1">COGNITIVE // 칩(Chip)</div>
+                      <p class="font-semibold">반면 칩은 정신적인 증강을 담당한다.</p>
+                    </div>
+                  </div>
+                  <p>두 기술은 서로 보완적인 관계에 놓여 있으며, 동일한 기술의 다른 형태로 취급되지 않는다.</p>
+                  <p>기륜이 신체의 구조와 기능을 변경한다면, 칩은 정보 처리와 인지, 기억 및 정신적인 기능에 개입하는 별도의 기술 체계다.</p>
+                  <p>따라서 기륜을 다수 설치했다고 해서 반드시 지능이나 기억력이 향상되는 것은 아니다. 마찬가지로 칩을 설치했다고 해서 근력이나 신체 내구도가 직접적으로 증가하는 것도 아니다.</p>
+                  <p>물론 양자를 동시에 사용하는 것은 가능하다.</p>
+                  <p>오히려 고성능 전투원이나 정보 분야 종사자들은 기륜과 칩을 함께 활용하는 경우가 많다고 한다.</p>
+                  <p>다만 이 문서에서는 육체적 증강 장치인 기륜에 대해서만 다루도록 하겠다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅲ. 기륜의 설치 -->
+          <section id="sec-3" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅲ.</span>
+              <span>기륜의 설치 — 인간이 지불해야 하는 최초의 대가</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 설치 과정의 고통</h3>
+                <div class="space-y-4">
+                  <p>내가 이 세계의 기륜에 관해 조사하면서 가장 먼저 이해하기 어려웠던 것은 설치 과정이었다.</p>
+                  <p>기륜은 인간의 신체에 직접 설치된다.</p>
+                  <p>단순히 피부 아래에 장치를 삽입하는 수준이 아니다. 설치하는 기륜의 종류에 따라 신경과 근육, 골격을 절개하고, 기존 조직을 제거하거나 재구성하며, 장치와 신체가 연결될 수 있도록 여러 작업을 수행해야 한다.</p>
+                  <p>문제는 그 과정에서 발생하는 고통이다.</p>
+                  <p>현지인들의 설명에 따르면 기륜 설치 과정에서 발생하는 고통은 일반적인 수술의 고통과 비교하기 어렵다고 한다.</p>
+                  <p>심지어 마취제를 투여하더라도 그 효과를 뚫고 고통이 전달되는 사례가 존재한다.</p>
+                  <p>이것은 단순히 수술 과정이 복잡하기 때문만은 아닌 것으로 보인다.</p>
+                  <p>기륜은 신경계와 직접 연결되는 경우가 많으며, 신체가 본래 자신의 일부가 아니었던 물질과 장치를 받아들이는 과정에서 극심한 생리적 반응을 일으키는 것으로 추정된다.</p>
+                  <p>다만 모든 기륜이 동일한 수준의 고통을 유발하는 것은 아니다.</p>
+                  <p>일반적으로 고성능 기륜일수록 설치 과정에서 발생하는 고통이 심해진다고 한다.</p>
+                  <p>이는 성능이 높은 기륜일수록 더 많은 신체 조직과 신경계에 개입하기 때문이라는 설명이 존재한다.</p>
+                  <p>싸구려 기륜은 상대적으로 설치 과정이 단순하여 고통이 덜한 편이라고 한다.</p>
+                  <p>그러나 이조차도 일반적인 의료 행위와 비교하면 상당한 수준의 고통을 수반한다.</p>
+                  <p>가장 견딜 만하다는 싸구려 기륜조차 마취제를 투여했음에도 고통이 찾아온다는 설명은 이 세계의 의료 기술이 상당히 발전했음에도 인간의 신체가 여전히 특정한 한계를 지니고 있음을 보여 준다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 의공사(醫工師)</h3>
+                <div class="space-y-4">
+                  <p>기륜을 설치하는 전문 기술자를 의공사라고 부른다.</p>
+                  <p>의공사는 일반적인 의사와 기계공의 역할을 동시에 수행하는 직업이다.</p>
+                  <p>그들은 인간의 해부학적 구조와 신경계에 대한 지식을 갖추어야 하며, 동시에 기륜의 구조와 작동 원리, 기계적 결함 및 신체와의 결합 방식까지 이해해야 한다.</p>
+                  <p>기륜 설치는 단순히 장치를 신체에 삽입하는 행위가 아니다.</p>
+                  <p>기륜이 신체에 적절히 연결되지 않거나, 신경계와의 접합 과정에서 문제가 발생하거나, 기존 신체 조직을 잘못 처리한다면 환자는 심각한 후유증을 겪을 수 있다.</p>
+                  <p>현지 자료에서는 실력이 부족한 의공사에게 기륜 설치를 맡긴 결과, 환자가 최소 5년 동안 극심한 고통에 시달리며 정상적인 생활을 하지 못한 사례도 언급되어 있다.</p>
+                  <p>심한 경우에는 5년이 지난 뒤에야 정신을 차렸다고 한다.</p>
+                  <p>정확히 어떤 생리적 과정으로 이러한 장기간의 고통이 발생하는지는 추가적인 연구가 필요하다. 다만 현지에서는 이를 의공사의 기술 부족으로 인한 심각한 수술 후유증의 사례로 취급하고 있다.</p>
+                  <p>반대로 실력이 뛰어난 의공사에게 수술을 맡긴다면 기륜 설치 과정에서 발생하는 고통을 상당히 줄일 수 있다고 한다.</p>
+                  <p>일부 의공사는 환자가 설치 과정에서 거의 고통을 느끼지 않을 정도로 정교한 수술을 수행할 수 있다고 전해진다.</p>
+                  <p>당연히 그들의 수술 비용은 상당하다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 기륜 설치 비용</h3>
+                <div class="space-y-4">
+                  <p>기륜 설치 비용은 기륜의 성능과 종류, 의공사의 실력에 따라 크게 달라진다.</p>
+                  <p>현지에서 확인한 정보에 따르면 싸구려 기륜을 설치하는 경우에도 최소 백만 원 상당의 비용이 요구된다고 한다.</p>
+                  <p>이는 약 756.58달러에 해당하는 금액이다.</p>
+                  <p>물론 고성능 기륜이나 복잡한 수술이 필요한 기륜이라면 비용은 더욱 상승한다.</p>
+                  <p>여기에 의공사의 실력에 따른 추가 비용까지 고려하면, 상당수의 일반 시민들에게 기륜 설치는 결코 가벼운 소비가 아닐 것이다.</p>
+                  <p>흥미롭게도 이 세계에서는 기륜의 가격뿐만 아니라 설치하는 사람의 실력 역시 하나의 중요한 상품으로 취급된다.</p>
+                  <p>동일한 기륜을 설치하더라도 누구에게 수술을 맡겼느냐에 따라 환자가 경험하는 고통과 수술 이후의 상태가 달라질 수 있기 때문이다.</p>
+                  <p>결국 기륜을 설치하는 사람은 장치의 성능만 고려해서는 안 된다.</p>
+                  <p>자신의 몸을 맡길 의공사의 실력까지 구매해야 한다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅳ. 기륜의 분류와 활용 -->
+          <section id="sec-4" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅳ.</span>
+              <span>기륜의 분류와 활용</span>
+            </h2>
+            <p class="mb-6">기륜은 사용 목적에 따라 크게 세 가지로 분류된다.</p>
+
+            <div class="flex flex-wrap gap-2 mb-6 font-mono text-xs no-print">
+              <button type="button" onclick="soundFx.click(); filterCategory('all')" class="cat-tab-btn active px-3 py-1.5 rounded bg-amber-600 text-white font-bold cursor-pointer">전체 분류 보기 (3)</button>
+              <button type="button" onclick="soundFx.click(); filterCategory('combat')" class="cat-tab-btn px-3 py-1.5 rounded bg-paper-card dark:bg-slate-800 border border-paper-border dark:border-slate-700 hover:border-amber-500 cursor-pointer">1. 전투용 기륜</button>
+              <button type="button" onclick="soundFx.click(); filterCategory('daily')" class="cat-tab-btn px-3 py-1.5 rounded bg-paper-card dark:bg-slate-800 border border-paper-border dark:border-slate-700 hover:border-amber-500 cursor-pointer">2. 일상용 기륜</button>
+              <button type="button" onclick="soundFx.click(); filterCategory('info')" class="cat-tab-btn px-3 py-1.5 rounded bg-paper-card dark:bg-slate-800 border border-paper-border dark:border-slate-700 hover:border-amber-500 cursor-pointer">3. 정보용 기륜</button>
+            </div>
+
+            <div class="space-y-8">
+              <div data-cat="combat" class="cat-block p-5 rounded-md bg-paper-card/60 dark:bg-terminal-card/70 border border-paper-border dark:border-slate-800">
+                <h3 class="text-lg font-bold text-red-800 dark:text-red-400 mb-3 font-sans flex items-center gap-2">
+                  <i class="fa-solid fa-crosshairs text-sm"></i>
+                  <span>1. 전투용 기륜</span>
+                </h3>
+                <div class="space-y-4">
+                  <p>전투용 기륜은 현재까지 확인한 기륜 가운데 가장 높은 비중을 차지하는 종류다.</p>
+                  <p>이 세계에서 기륜을 설치하는 가장 보편적인 목적은 자신의 전투력을 높이는 것이기 때문이다.</p>
+                  <p>전투용 기륜은 인간의 신체 능력을 직접적으로 보강하거나, 기존에 존재하지 않았던 전투 기능을 부여한다.</p>
+                  <p>대표적으로 다음과 같은 형태가 존재할 수 있다.</p>
+                  <ul class="space-y-2.5 pl-4 border-l-2 border-red-600/60 my-3 text-sm sm:text-[15.5px]">
+                    <li>- <strong class="font-bold">근력 증강형:</strong> 근육의 출력을 보조하거나 대체하여 인간의 신체적 한계를 초월하는 힘을 발휘한다.</li>
+                    <li>- <strong class="font-bold">골격 보강형:</strong> 뼈와 관절을 강화하여 강력한 충격이나 높은 하중을 견디도록 한다.</li>
+                    <li>- <strong class="font-bold">반응 속도 증강형:</strong> 신체의 반응과 움직임을 보조하여 전투 상황에서 빠른 대응을 가능하게 한다.</li>
+                    <li>- <strong class="font-bold">감각 증강형:</strong> 시각, 청각 및 기타 감각 기관을 강화하여 전투 상황을 더욱 정확하게 파악한다.</li>
+                    <li>- <strong class="font-bold">무장 내장형:</strong> 신체 일부에 공격 수단을 통합하여 별도의 무기를 휴대하지 않고도 전투할 수 있도록 한다.</li>
+                    <li>- <strong class="font-bold">생존 보조형:</strong> 신체의 손상을 보완하거나 외부 충격에 대한 저항력을 높인다.</li>
+                  </ul>
+                  <p>물론 이러한 분류는 기능적인 구분일 뿐, 실제 기륜은 여러 기능을 동시에 수행할 수 있다.</p>
+                  <p>특히 고성능 기륜은 단일한 기능만을 수행하는 경우가 드물며, 복수의 기능이 하나의 장치에 통합되거나 여러 기륜이 서로 연결되어 복합적인 성능을 발휘하기도 한다.</p>
+                  <p>전투용 기륜의 수량과 다양성이 가장 높은 이유 역시 여기에 있을 것이다.</p>
+                  <p>인간이 전투에서 우위를 점하기 위해 사용할 수 있는 수단은 무궁무진하며, 기륜은 그 수단을 인간의 신체 자체에 통합할 수 있기 때문이다.</p>
+                </div>
+              </div>
+
+              <div data-cat="daily" class="cat-block p-5 rounded-md bg-paper-card/60 dark:bg-terminal-card/70 border border-paper-border dark:border-slate-800">
+                <h3 class="text-lg font-bold text-emerald-800 dark:text-emerald-400 mb-3 font-sans flex items-center gap-2">
+                  <i class="fa-solid fa-briefcase text-sm"></i>
+                  <span>2. 일상용 기륜</span>
+                </h3>
+                <div class="space-y-4">
+                  <p>일상용 기륜은 전투가 아닌 생활의 편의와 업무 효율을 높이기 위해 제작된 장치다.</p>
+                  <p>전투용 기륜만큼 극단적인 성능을 추구하지 않으며, 일상적인 작업을 더욱 편리하게 수행할 수 있도록 설계된다.</p>
+                  <p>특정 직업군에서 일상용 기륜을 채택하는 사례가 상당히 많다고 한다.</p>
+                  <p>특히 특정 인물을 보좌하는 수행원이나 보좌관, 전문적인 업무를 담당하는 인물들이 이를 애용한다.</p>
+                  <p>그들은 반드시 전투력이 필요한 것은 아니지만, 업무를 더욱 신속하고 정확하게 수행할 필요가 있기 때문이다.</p>
+                  <p>이러한 기륜은 단순한 편의 장치처럼 보일 수도 있으나, 해당 직업군의 생산성과 업무 효율을 상당히 높일 수 있다는 점에서 사회적으로 중요한 위치를 차지하고 있다.</p>
+                  <p>개인적으로는 이 종류의 기륜이야말로 기륜이라는 기술이 본래 지향할 수 있었던 가장 합리적인 방향에 가까운 것이 아닐까 생각한다.</p>
+                  <p>인간을 더욱 강력한 전투 병기로 만드는 대신, 인간이 자신의 일상에서 겪는 불편함을 줄이는 방향이기 때문이다.</p>
+                </div>
+              </div>
+
+              <div data-cat="info" class="cat-block p-5 rounded-md bg-paper-card/60 dark:bg-terminal-card/70 border border-paper-border dark:border-slate-800">
+                <h3 class="text-lg font-bold text-sky-800 dark:text-sky-400 mb-3 font-sans flex items-center gap-2">
+                  <i class="fa-solid fa-network-wired text-sm"></i>
+                  <span>3. 정보용 기륜</span>
+                </h3>
+                <div class="space-y-4">
+                  <p>정보용 기륜은 정보의 수집과 처리, 분석 및 전달에 특화된 종류다.</p>
+                  <p>특히 블랙 해커들이 애용한다고 한다.</p>
+                  <p>이들은 정보용 기륜을 통해 다양한 정보에 접근하거나, 복잡한 정보 처리 작업을 수행하고, 특정한 정보 체계와 상호작용한다.</p>
+                  <p>다만 정보용 기륜은 정신적인 기능을 증강하는 칩과 명확하게 구별되어야 한다.</p>
+                  <p>정보용 기륜은 어디까지나 육체적인 증강 장치라는 기본 분류에 속한다.</p>
+                  <p>따라서 정보를 수집하거나 처리하는 기능을 수행한다고 해서 그것이 곧 인간의 지능을 향상시키는 정신적 증강 장치라는 의미는 아니다.</p>
+                  <p>오히려 정보용 기륜은 인간의 신체를 정보 처리 체계와 연결하는 물리적인 접점에 가까운 것으로 보인다.</p>
+                  <p>이러한 기술은 정보 산업과 해킹 분야에서 상당한 경쟁력을 제공할 수 있을 것이다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅴ. 기륜의존증 -->
+          <section id="sec-5" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅴ.</span>
+              <span>기륜의존증(機輪依存症) — 스스로 포기할 수 없는 육체</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 최초의 사용</h3>
+                <div class="space-y-4">
+                  <p>기륜의존증은 기륜을 사용하는 인간들이 직면하는 가장 중요한 문제 가운데 하나다.</p>
+                  <p>현지 의료기관의 설명에 따르면 기륜의존증은 단순한 습관이나 심리적인 애착과는 차원이 다른 현상이다.</p>
+                  <p>그것은 기륜을 사용한 인간이 기륜을 자신의 신체에서 제거하는 행위 자체에 강한 거부감을 느끼도록 만드는 증상이다.</p>
+                  <p>놀랍게도 기륜의존증은 기륜을 여러 개 설치해야 발생하는 것이 아니다.</p>
+                  <p>단 하나의 기륜을 설치한 사람이라도 그것을 한 번 사용했다면 기륜의존증에 시달리게 될 수 있다.</p>
+                  <p>이는 기륜의 성능이나 수량보다는 기륜을 통해 경험하는 신체적 변화와 그 경험이 인간의 정신에 남기는 영향이 중요한 요인일 가능성을 보여 준다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 기륜이 만들어 내는 만족감</h3>
+                <div class="space-y-4">
+                  <p>기륜을 처음 사용한 인간은 이전까지 경험하지 못했던 능력을 경험한다.</p>
+                  <p>자신의 힘으로는 들 수 없었던 물체를 들어 올리고, 자신이 반응하지 못했던 속도의 움직임에 대응하며, 기존의 신체로는 도달할 수 없었던 영역에 도달한다.</p>
+                  <p>그 순간 인간은 자신의 육체가 더 이상 기존의 한계에 얽매이지 않는다는 사실을 깨닫는다.</p>
+                  <p>이 경험은 단순한 만족감을 넘어선다.</p>
+                  <p>기륜을 사용했을 때의 자신과 사용하지 않았을 때의 자신을 비교하면서, 인간은 이전의 신체를 상대적으로 열등한 것으로 인식하게 된다.</p>
+                  <p>이후 기륜을 제거하려고 결심하면 문제가 발생한다.</p>
+                  <p>기륜을 제거한다는 것은 단순히 기계 장치를 떼어 내는 것이 아니다.</p>
+                  <p>기륜을 통해 경험했던 능력과 만족감, 그리고 그것을 통해 형성된 자기 자신에 대한 인식까지 포기해야 한다.</p>
+                  <p>그 결과 기륜을 해체하려는 사람들은 의공사 앞까지 찾아가고도 수술을 포기하는 경우가 많다고 한다.</p>
+                  <p>그들은 알 수 없는 거부감을 느낀다.</p>
+                  <p>기륜을 제거해야 한다는 사실을 알고 있음에도, 막상 제거하려고 하면 견딜 수 없는 불안감과 두려움이 밀려온다.</p>
+                  <p>결국 그들은 다시 돌아간다.</p>
+                  <p>그리고 다시 기륜을 사용한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 해체 과정에서 발생하는 고통</h3>
+                <div class="space-y-4">
+                  <p>기륜의존증의 가장 끔찍한 특성은 기륜을 제거하는 과정에서 더욱 명확하게 드러난다.</p>
+                  <p>기륜을 설치할 때 극심한 고통이 발생한다는 사실은 이미 언급했다.</p>
+                  <p>그러나 기륜의존증에 시달리는 인간은 기륜을 제거할 때에도 그에 못지않은 고통을 경험한다.</p>
+                  <p>현지 의료기관의 자료에 따르면 의공사의 실력이 아무리 뛰어나더라도 기륜을 해체하는 순간 환자는 마취에서 깨어날 수준의 고통을 한꺼번에 경험할 수 있다고 한다.</p>
+                  <p>이는 기륜의존증이 단순히 심리적인 문제에 그치지 않는다는 점을 시사한다.</p>
+                  <p>기륜과 신체의 결합 과정에서 형성된 생리적 적응이나 신경계의 변화가 해체 과정에서 영향을 미치는 것으로 추정된다.</p>
+                  <p>다만 구체적인 원인은 아직 명확하게 밝혀지지 않았다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">4. 제거 이후의 환각</h3>
+                <div class="space-y-4">
+                  <p>기륜을 성공적으로 제거했다고 해서 모든 문제가 해결되는 것도 아니다.</p>
+                  <p>기륜이 없는 상태로 생활하기 시작하면, 환자는 기륜을 처음 사용했을 때의 기억에 끊임없이 사로잡힌다고 한다.</p>
+                  <p>기륜을 사용했을 때의 자신이 얼마나 강했는지, 얼마나 빠르게 움직였는지, 얼마나 대단한 능력을 발휘했는지가 머릿속에서 반복적으로 떠오른다.</p>
+                  <p>일부 환자들은 기륜이 여전히 자신의 몸에 설치되어 있다고 착각한다.</p>
+                  <p>또 다른 환자들은 기륜을 사용했을 때의 자신이 눈앞에 나타나는 환영을 경험하거나, 기륜의 작동음과 관련된 환청에 시달린다고 한다.</p>
+                  <p>그들은 이미 기륜이 제거되었다는 사실을 알고 있다.</p>
+                  <p>그럼에도 자신이 기륜을 사용했던 순간을 잊지 못한다.</p>
+                  <p>결국 환자들은 다시 기륜을 설치하려고 한다.</p>
+                  <p>일부는 재설치에 성공하지만, 그렇지 못한 이들은 극심한 정신적 고통을 견디지 못하고 스스로 목숨을 끊기도 한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">5. 기륜의존증의 의미</h3>
+                <div class="space-y-4">
+                  <p>현지에서는 기륜의존증을 기륜광증보다 상대적으로 극복 가능한 증상으로 취급한다.</p>
+                  <p>기륜광증이 발생하기 전에 기륜을 제거하고, 이후의 의존 증상을 극복한다면 정상적인 생활로 돌아갈 가능성이 있기 때문이다.</p>
+                  <p>그러나 이를 가볍게 여겨서는 안 된다.</p>
+                  <p>기륜의존증은 인간이 자신의 육체를 포기하는 데 얼마나 큰 저항을 느끼는지를 보여 주는 동시에, 인간의 정신이 특정한 경험에 얼마나 깊이 종속될 수 있는지를 보여 주는 사례다.</p>
+                  <p>현지의 기륜 사용자들은 이러한 위험성을 모르는 것이 아니다.</p>
+                  <p>오히려 그들은 기륜의존증에 관한 비극적인 소식을 지겨울 만큼 들어 왔다.</p>
+                  <p>그럼에도 많은 이들이 기륜을 계속 설치한다.</p>
+                  <p>그 이유는 간단하다.</p>
+                  <p>그들은 자신이라면 기륜광증을 극복할 수 있을 것이라고 믿기 때문이다.</p>
+                  <p>나는 이 현상을 상당히 위험한 자기 확신이라고 평가한다.</p>
+                  <p>자신이 특별하다는 믿음은 때때로 인간을 위대한 업적으로 이끌기도 한다.</p>
+                  <p>그러나 이 세계에서는 그 믿음이 인간의 파멸을 앞당기는 원인이 되기도 한다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅵ. 기륜광증 -->
+          <section id="sec-6" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-red-800 dark:text-red-400 border-b border-red-800/40 dark:border-red-500/40 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-lg">Ⅵ.</span>
+              <span>기륜광증(機輪狂症) — 인간의 뇌가 마지막으로 저항하는 방법</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-red-300 mb-3 font-sans">1. 발현의 기준</h3>
+                <div class="space-y-4">
+                  <p>기륜광증은 기륜의존증과는 비교할 수 없을 정도로 심각한 증상이다.</p>
+                  <p>현지의 의료기관들은 기륜광증을 기륜 사용자에게 발생할 수 있는 최악의 신체적·정신적 재난으로 취급한다.</p>
+                  <p>현재까지 확인된 주요한 위험 기준은 신체에 설치된 기륜의 수다.</p>
+                  <p>기륜이 20개를 넘어가기 시작하면 의공사들은 환자에게 경고한다.</p>
+                  <blockquote class="my-4 p-4 bg-red-950/15 dark:bg-red-950/30 border-l-4 border-red-600 font-bold text-red-900 dark:text-red-300 rounded-r">
+                    "이제부터 당신은 외줄타기를 하게 될 거다."
+                  </blockquote>
+                  <p>이 말은 단순한 과장이 아니다.</p>
+                  <p>20개 이상의 기륜을 설치한 순간부터 인간은 기륜광증의 위험을 본격적으로 마주하게 된다.</p>
+                  <p>다만 정확히 몇 개의 기륜을 설치하면 반드시 발병한다는 절대적인 기준은 존재하지 않는다.</p>
+                  <p>기륜을 21개 설치한 순간 기륜광증이 발현하는 사람이 있는 반면, 60개를 설치하고도 정상적인 생활을 유지하는 사람도 존재한다고 한다.</p>
+                  <p>이는 인간마다 기륜에 대한 적응 능력이 다르다는 것을 의미한다.</p>
+                  <p>기륜의 성능과 종류, 설치 위치 및 개인의 신체적 특성 등이 복합적으로 작용할 가능성이 있다.</p>
+                  <p>그러나 이러한 예외적인 사례를 근거로 기륜의 추가 설치를 안전하다고 판단해서는 안 된다.</p>
+                  <p>현지 자료에 따르면 대략 90%에 해당하는 사람들은 이러한 위험을 이겨 내지 못한다고 한다.</p>
+                  <p>60개의 기륜을 설치하고도 멀쩡한 사람들은 말 그대로 극히 특별한 사례다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-red-300 mb-3 font-sans">2. 전조 증상</h3>
+                <div class="space-y-4">
+                  <p>기륜광증은 갑작스럽게 발생하는 것처럼 보이지만, 실제로는 그 이전부터 여러 전조 증상을 보인다.</p>
+                  <p>대표적인 증상은 다음과 같다.</p>
+                  <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-4 bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-800 rounded font-sans text-sm">
+                    <li>- 메스꺼움</li>
+                    <li>- 구토</li>
+                    <li>- 어지럼증</li>
+                    <li>- 심한 피로감</li>
+                    <li>- 시야의 불안정</li>
+                    <li>- 사지의 떨림</li>
+                    <li>- 신체에 대한 이질감</li>
+                    <li>- 기륜이 설치된 부위에 대한 극심한 거부감</li>
+                  </ul>
+                  <p>일부 환자들은 사지가 바들바들 떨리는 증상을 보이며, 시간이 지날수록 그 강도가 심해진다고 한다.</p>
+                  <p>초기에는 단순한 피로나 신체적 부작용으로 오인할 수 있지만, 증상이 지속되면 일상적인 활동조차 어려워질 정도로 악화된다.</p>
+                  <p>특히 어지럼증이 심해지는 경우에는 눈앞의 사물이 제대로 보이지 않을 정도로 시야가 불안정해진다고 한다.</p>
+                  <p>이후 환자의 사고 능력에도 문제가 발생한다.</p>
+                  <p>정상적인 판단이 어려워지고, 긍정적인 사고를 유지할 수 없게 된다.</p>
+                  <p>환자는 자신의 몸에 설치된 기륜을 끊임없이 의식한다.</p>
+                  <p>자신의 살과 뼈가 기계로 대체되고 있다는 사실에 역겨움을 느끼며, 자신이 더 이상 온전한 인간이 아니라는 생각에 사로잡힌다.</p>
+                  <p>이러한 생각은 피로와 고통이 축적될수록 더욱 심해진다.</p>
+                  <p>마침내 환자는 자신의 몸 자체를 견딜 수 없는 것으로 인식하기 시작한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-red-300 mb-3 font-sans">3. 정신적 붕괴</h3>
+                <div class="space-y-4">
+                  <p>기륜광증이 본격적으로 발현하면 환자의 정신은 급격히 붕괴한다.</p>
+                  <p>이 단계에서 인간의 머릿속에 남는 것은 대체로 다음과 같은 감정들이다.</p>
+                  <p class="font-bold text-red-800 dark:text-red-400 tracking-wide text-lg py-1">질투. 분노. 증오. 고통. 역겨움.</p>
+                  <p>이 감정들은 정상적인 사고와 판단을 밀어내고, 환자의 행동을 지배하기 시작한다.</p>
+                  <p>특히 자신의 몸에 기륜이 적다는 이유만으로 다른 사람을 부러워하는 수준을 넘어, 기륜이 적거나 거의 없는 사람을 증오하게 된다.</p>
+                  <p>그들은 타인의 육체를 바라보면서 극심한 역겨움과 질투를 느낀다.</p>
+                  <p>자신은 이미 돌이킬 수 없을 정도로 기계에 잠식되었는데, 다른 사람들은 여전히 온전한 육체를 가지고 있다는 사실을 견디지 못하는 것이다.</p>
+                  <p>그 결과 환자는 살덩어리가 많은 사람들을 찾아다니기 시작한다.</p>
+                  <p>그러한 사람이 없다면 자신과 비슷한 상태에 있는 사람조차 공격한다.</p>
+                  <p>그리고 그들을 무차별적으로 찢어발긴다.</p>
+                  <p>여기서 끝나지 않는다.</p>
+                  <p>일부 환자들은 타인의 신체를 자신의 입에 쑤셔 넣거나, 자신의 몸에 억지로 끼워 넣으려는 행동을 보인다.</p>
+                  <p>이는 단순한 식욕이나 생존을 위한 행동이 아니다.</p>
+                  <p>자신에게서 사라졌다고 느끼는 육체를 타인의 몸을 통해 되찾으려는 듯한 행동에 가깝다.</p>
+                  <p>그러나 그 행위는 어떠한 만족도 가져오지 못한다.</p>
+                  <p>환자는 끊임없이 다른 사람을 찾아다니고, 자신의 몸에 타인의 신체를 결합하려고 시도한다.</p>
+                  <p>그들에게는 더 이상 정상적인 목적이나 판단이 남아 있지 않다.</p>
+                  <p>그저 자신의 몸에 대한 역겨움과 타인에 대한 증오만이 남아 있을 뿐이다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-red-300 mb-3 font-sans">4. 비명</h3>
+                <div class="space-y-4">
+                  <p>기륜광증 환자들에게서 발견되는 가장 특이한 행동 가운데 하나는 끊임없는 비명이다.</p>
+                  <p>이들은 전투 중에도 비명을 지르며, 전투가 끝난 뒤에도 비명을 지른다.</p>
+                  <p>목이 쉴 때까지 비명을 지르는 경우도 있지만, 애초에 목 자체가 기륜으로 대체된 환자라면 이야기가 달라진다.</p>
+                  <p>이 경우에는 기계적인 발성 장치가 계속 작동하면서 비정상적인 소음을 발생시킨다.</p>
+                  <p>그 결과 인간의 목소리라고 보기 어려운 기괴한 변조음이 만들어지기도 한다.</p>
+                  <p>현지 치안 기관들은 이러한 특성을 이용해 기륜광증 환자의 위치를 파악한다고 한다.</p>
+                  <p>일반적인 범죄자나 무장 집단과 달리, 이들은 자신의 위치를 숨기려는 시도조차 거의 하지 않는다.</p>
+                  <p>오히려 끊임없이 소리를 내며 주변에 자신의 존재를 알린다.</p>
+                  <p>그들의 비명은 단순한 공격성의 표현인지, 고통에 대한 반응인지, 아니면 무너져 가는 정신이 보내는 마지막 구조 요청인지 명확하게 구분할 수 없다.</p>
+                  <p>그러나 한 가지는 확실하다.</p>
+                  <p>그 비명은 결코 멈추지 않는다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅶ. 기륜광증의 발생 원인 -->
+          <section id="sec-7" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅶ.</span>
+              <span>기륜광증의 발생 원인 — 뇌의 마지막 발악</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 유력 가설</h3>
+                <div class="space-y-4">
+                  <p>기륜광증이 발생하는 정확한 원인은 아직 확정되지 않았다.</p>
+                  <p>현지 의료기관들 사이에서도 다양한 가설이 제시되고 있으며, 그중 상당수는 기륜과 인간의 신경계 사이에서 발생하는 충돌을 원인으로 지목하고 있다.</p>
+                  <p>그러나 가장 유력하게 취급되는 가설은 다음과 같다.</p>
+                  <blockquote class="my-4 p-4 bg-amber-500/10 border-l-4 border-amber-600 font-bold rounded-r">
+                    기륜광증은 인간의 뇌가 자신의 신체를 잠식한 기륜을 제거하기 위해 시도하는 마지막 발악이다.
+                  </blockquote>
+                  <p>이 가설에 따르면 인간의 뇌는 기륜을 본래 자신의 신체에 속하지 않는 오염 물질로 인식한다.</p>
+                  <p>기륜이 처음 설치되었을 때 뇌는 그것을 받아들이기 위해 적응을 시도한다.</p>
+                  <p>기륜이 신체의 일부로 기능하도록 신경계와 여러 생리적 작용을 조정하고, 기존 신체와 기계 장치 사이의 연결을 유지하려 한다.</p>
+                  <p>그러나 기륜의 수가 계속 증가하면 문제가 발생한다.</p>
+                  <p>뇌가 감당할 수 있는 수준을 넘어서는 기계 장치가 신체에 설치되면서, 기존의 적응 과정이 정상적으로 유지되지 못하는 것이다.</p>
+                  <p>이후 뇌는 기륜을 자신의 신체에서 제거해야 할 대상으로 판단하기 시작한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 제거할 수 없는 모순</h3>
+                <div class="space-y-4">
+                  <p>문제는 이미 기륜이 신체의 일부가 되어 버렸다는 것이다.</p>
+                  <p>기륜은 단순히 피부 위에 붙어 있는 장비가 아니다.</p>
+                  <p>신경계와 연결되어 있고, 근육과 골격을 대체하며, 일부는 기존의 신체 기관과 복합적으로 결합되어 있다.</p>
+                  <p>따라서 뇌가 기륜을 제거하려고 하더라도 이미 대체된 신체 조직을 어떻게 복구해야 하는지 알 수 없다.</p>
+                  <p>더욱이 기륜을 사용하는 인간은 기륜의존증까지 겪고 있다.</p>
+                  <p>기륜을 제거하려는 시도 자체가 극심한 고통과 거부감을 유발하며, 정신적으로도 기륜을 포기할 수 없는 상태에 놓인다.</p>
+                  <p>결국 뇌는 스스로 만들어 낸 모순에 갇힌다.</p>
+                  <div class="p-4 bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700 rounded space-y-2 my-3 font-medium">
+                    <p>기륜을 제거해야 한다고 판단하지만, 기륜을 제거할 수 없다.</p>
+                    <p>기륜을 받아들이려고 하지만, 기륜을 오염 물질로 인식한다.</p>
+                    <p>자신의 신체를 유지해야 하지만, 신체의 일부가 이미 기륜으로 대체되어 있다.</p>
+                  </div>
+                  <p>이러한 상황이 지속되면서 뇌는 점점 더 큰 부담을 떠안게 된다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 감정 체계에 대한 개입</h3>
+                <div class="space-y-4">
+                  <p>유력 가설에서 특히 주목하는 부분은 뇌가 감정 체계에 문제를 일으키다는 설명이다.</p>
+                  <p>뇌는 기륜을 제거할 수 없다는 사실을 인식한 뒤, 인간 스스로 기륜을 거부하도록 유도하려고 한다는 것이다.</p>
+                  <p>그 과정에서 기륜과 자신의 신체에 대한 부정적인 감정을 극단적으로 증폭시킨다.</p>
+                  <p>자신의 몸이 역겹다는 감각.</p>
+                  <p>기계에 잠식당했다는 공포.</p>
+                  <p>기륜을 설치하지 않은 사람에 대한 질투.</p>
+                  <p>자신의 처지를 만들어 낸 모든 것에 대한 증오.</p>
+                  <p>이러한 감정들이 점차 강해지면서 인간은 스스로 기륜을 제거하려고 시도하게 된다.</p>
+                  <p>그러나 여기에는 치명적인 문제가 존재한다.</p>
+                  <p>기륜은 이미 신체의 일부가 되었다.</p>
+                  <p>그리고 기륜을 제거할 수 없도록 만드는 기륜의존증까지 발생했다.</p>
+                  <p>뇌가 유도한 부정적인 감정은 기륜을 제거하는 데 도움을 주지 못한다.</p>
+                  <p>오히려 인간의 정신을 파괴하는 방향으로 작용한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">4. 최종 단계 — 생존 본능의 포기</h3>
+                <div class="space-y-4">
+                  <p>결국 뇌는 자신이 처한 상황을 해결할 수 없다고 판단하는 단계에 도달한다.</p>
+                  <p>이후에는 정상적인 통제력을 유지하지 못한다.</p>
+                  <p>그동안 억제하고 있던 부정적인 사고와 감정이 폭발하며, 인간은 자신의 신체를 견딜 수 없는 것으로 인식하게 된다.</p>
+                  <p>이 단계에서 환자는 생존을 위한 행동조차 포기하는 것으로 보인다.</p>
+                  <p>자신의 신체를 유지하려는 본능보다 자신의 신체에 대한 역겨움과 증오가 더욱 강해지는 것이다.</p>
+                  <p>유력 가설에 따르면 이는 뇌가 기륜을 제거하기 위해 마지막으로 시도한 극단적인 반응이다.</p>
+                  <p>자신의 몸을 유지하는 것 자체를 포기함으로써, 기륜으로 가득 찬 육체를 더 이상 유지하지 않으려는 것이다.</p>
+                  <p>물론 이것은 어디까지나 유력 가설이다.</p>
+                  <p>뇌가 실제로 그러한 목적을 가지고 작동하는지, 아니면 극심한 신경계 혼란과 정신적 붕괴가 그러한 행동을 만들어 내는 것인지는 아직 밝혀지지 않았다.</p>
+                  <p>그러나 결과는 동일하다.</p>
+                  <p>환자는 정상적인 인간으로서의 정신적 기능을 상실한다.</p>
+                  <p>그리고 이 단계에 도달한 환자들은 기륜을 모두 제거하더라도 정상적인 상태로 돌아오지 못한다고 한다.</p>
+                  <p>기륜이 제거되어도 자신의 신체에 대한 역겨움은 사라지지 않는다.</p>
+                  <p>타인에 대한 질투와 증오, 분노와 고통 역시 멈추지 않는다.</p>
+                  <p>이들은 이미 기륜이 설치된 인간이 아니라, 기륜광증이라는 현상 자체에 잠식된 존재가 되어 버린다.</p>
+                  <p>현지 의료기관들은 이러한 상태를 사실상 회복 불가능한 것으로 취급한다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅷ. 기륜폭주자와 광륜자 -->
+          <section id="sec-8" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅷ.</span>
+              <span>기륜폭주자와 광륜자 — 인간이기를 포기한 인간</span>
+            </h2>
+            <div class="space-y-4 mb-8">
+              <p>기륜광증이 발현한 환자들은 소속 기관과 사회적 집단에 따라 서로 다른 이름으로 불린다.</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 my-4 font-sans text-sm">
+                <div class="p-4 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                  <div class="font-mono text-[11px] text-amber-700 dark:text-amber-400 mb-1">CORPORATE SECURITY</div>
+                  <div class="font-bold text-base mb-1">기륜폭주자</div>
+                  <p class="text-xs text-paper-muted dark:text-slate-300">각 기업의 치안 병력이 사용하는 명칭.</p>
+                </div>
+                <div class="p-4 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                  <div class="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 mb-1">MEDICAL INSTITUTION</div>
+                  <div class="font-bold text-base mb-1">기륜광증 환자</div>
+                  <p class="text-xs text-paper-muted dark:text-slate-300">각 도시의 의료기관에서 사용하는 공식적인 의학적 명칭.</p>
+                </div>
+                <div class="p-4 rounded bg-paper-card dark:bg-terminal-card border border-paper-border dark:border-slate-700">
+                  <div class="font-mono text-[11px] text-red-700 dark:text-red-400 mb-1">GENERAL PUBLIC</div>
+                  <div class="font-bold text-base mb-1">광륜자</div>
+                  <p class="text-xs text-paper-muted dark:text-slate-300">일반 대중이 보편적으로 사용하는 명칭.</p>
+                </div>
+              </div>
+              <p>명칭은 다르지만 모두 동일한 대상을 지칭한다.</p>
+              <p>이들은 더 이상 정상적인 사회생활을 유지할 수 없으며, 극단적인 폭력성을 보인다.</p>
+            </div>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 행동 양상</h3>
+                <div class="space-y-4">
+                  <p>광륜자들은 대체로 자신의 신체에 대한 극심한 거부감을 가지고 있다.</p>
+                  <p>그들은 기륜이 적게 설치된 사람들을 우선적으로 공격하는 경향이 있다.</p>
+                  <p>이는 자신과 비교하여 상대적으로 온전한 육체를 가진 사람들에게 질투와 증오를 느끼기 때문인 것으로 추정된다.</p>
+                  <p>주변에 일반인이 많다면 광륜자들은 서로를 공격하지 않는 경우가 많다고 한다.</p>
+                  <p>서로에게 설치된 기륜의 수가 지나치게 많기 때문이다.</p>
+                  <p>자신보다 기륜이 적은 대상을 우선적으로 공격하는 행동 양상은 기륜광증의 주요한 특징 가운데 하나로 취급된다.</p>
+                  <p>다만 주변에 일반인이 사라지고 광륜자들만 남게 되면 상황이 달라진다.</p>
+                  <p>그들은 서로를 공격하기 시작한다.</p>
+                  <p>이때는 서로가 비슷한 신체적 조건을 가지고 있음에도 불구하고 상대를 증오하고, 자신의 몸과 상대의 몸을 구분하지 못할 정도로 격렬하게 싸운다고 한다.</p>
+                  <p>일부 기업들은 이러한 특성을 역으로 이용하기도 한다.</p>
+                  <p>기륜폭주자들을 서로 충돌시키고, 그 과정에서 발생하는 혼란을 이용해 제거하는 것이다.</p>
+                  <p>이러한 행위가 얼마나 효과적인지는 기업의 규모와 전술에 따라 달라지겠지만, 광륜자들을 처리하는 방법으로 실제 활용되고 있다는 점은 상당히 불쾌한 사실이다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 신체 결합 행위</h3>
+                <div class="space-y-4">
+                  <p>광륜자들의 전투력이 시간이 지날수록 낮아지는 이유는 단순히 체력이 소진되기 때문만은 아니다.</p>
+                  <p>그들은 전투가 지속될수록 타인의 신체를 자신의 몸에 억지로 결합하려는 행동을 보인다.</p>
+                  <p>상대의 신체를 자신의 몸에 끼워 맞추거나, 자신의 신체에 강제로 쑤셔 넣으려 한다.</p>
+                  <p>이 과정에서 기존에 설치된 기륜의 정상적인 기능이 방해받고, 신체 구조가 더욱 불안정해진다.</p>
+                  <p>결국 광륜자들은 자신이 보유한 기륜의 성능을 제대로 활용하지 못하게 된다.</p>
+                  <p>처음에는 상당히 위협적인 전투력을 발휘하더라도 시간이 흐를수록 움직임이 불안정해지고, 공격의 정확성과 효율이 떨어진다.</p>
+                  <p>이러한 현상은 광륜자들을 상대하는 치안 병력에게 중요한 정보로 활용된다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 치안 병력의 대응</h3>
+                <div class="space-y-4">
+                  <p>일반적으로 광륜자들은 기업이 관할하는 도시에서 발생한다.</p>
+                  <p>따라서 해당 도시를 총괄하는 기업의 치안 세력이 이들을 처리할 책임을 가진다.</p>
+                  <p>그러나 실제 대응은 생각보다 비정하다.</p>
+                  <p>기업들은 광륜자가 나타났다고 해서 즉시 모든 병력을 투입하지 않는다.</p>
+                  <p>오히려 상당수의 기업들은 광륜자가 충분히 약화될 때까지 기다리는 방식을 선택한다.</p>
+                  <p>광륜자들이 전투를 지속할수록 신체 결합을 시도하고, 그 결과 전투력이 저하된다는 사실을 알고 있기 때문이다.</p>
+                  <p>이후 충분히 약화된 순간을 노려 미사일을 발사하여 사살한다.</p>
+                  <p>문제는 이 과정에서 발생하는 주변 피해다.</p>
+                  <p>미사일을 이용한 대응은 광륜자뿐만 아니라 주변 건물과 기반 시설에도 상당한 피해를 입힐 수 있다.</p>
+                  <p>그럼에도 일부 기업들은 건물 피해를 보상하지 않는다.</p>
+                  <p>피해를 입은 건물주가 자신의 돈으로 건물을 다시 지어야 하는 것이다.</p>
+                  <p>이는 일부 대기업이나 모든 초거대기업에 해당하는 것으로 알려져 있다.</p>
+                  <p>반면 나머지 기업들은 자신들의 도시가 입을 평판상의 손실을 우려하여 건물 피해를 배상하기도 한다.</p>
+                  <p>이 차이는 기업의 도덕성보다는 도시 운영 방식과 경제적 이해관계에 따라 결정되는 것으로 보인다.</p>
+                  <p>어느 쪽이든 광륜자에게 공격받는 시민들의 안전이 최우선으로 취급되는 것은 아닌 듯하다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">4. 전문 대응 부서</h3>
+                <div class="space-y-4">
+                  <p>광륜자를 상대하는 일은 일반적인 치안 병력만으로 수행하기 어렵다.</p>
+                  <p>그들은 다수의 기륜을 설치한 인간이며, 일반적인 범죄자나 무장 세력과는 전혀 다른 신체적 특성을 가지고 있다.</p>
+                  <p>따라서 각 기업의 치안 세력에는 기륜광증 환자를 전문적으로 상대하는 관할 팀이 별도로 존재한다.</p>
+                  <p>이들은 광륜자의 행동 양상과 신체 구조, 기륜의 종류 및 전투 방식에 관한 전문적인 지식을 갖춘 것으로 추정된다.</p>
+                  <p>특히 도시 내에서 발생할 수 있는 추가적인 피해를 최소화하는 것이 이들의 중요한 임무다.</p>
+                  <p>일반 병력으로는 처리하기 어렵고, 미사일을 사용하면 주변 시설이 파괴될 수 있기 때문이다.</p>
+                  <p>일부 대기업이나 중소기업 가운데에는 아예 기륜폭주자 제거에 특화된 부대를 운영하는 곳도 있다고 한다.</p>
+                  <p>더욱이 일부 기업들은 광륜자들끼리 서로 공격한다는 특성을 활용하여 이들을 유인하거나 충돌시키는 방식까지 사용한다.</p>
+                  <p>나는 이러한 대응 방식에서 이 세계의 기업들이 기륜광증을 어떻게 인식하는지 엿볼 수 있었다.</p>
+                  <p>그들에게 광륜자는 치료해야 할 환자이기 이전에, 도시의 운영을 방해하는 위험 요소다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅸ. 새로운 변이 -->
+          <section id="sec-9" class="doc-section scroll-mt-20">
+            <div class="p-5 sm:p-7 rounded-md bg-cyan-950/10 dark:bg-cyan-950/20 border border-cyan-700/40 dark:border-cyan-500/40">
+              <div class="font-mono text-xs text-cyan-800 dark:text-cyan-400 tracking-wider uppercase mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>ANOMALY REPORT // TOP PRIORITY</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-cyan-700/30 dark:border-cyan-500/30 pb-2.5 mb-5 flex items-baseline gap-2.5">
+                <span class="font-mono text-cyan-700 dark:text-cyan-400 text-lg">Ⅸ.</span>
+                <span>새로운 변이 — 고통을 느끼지 않는 광륜자</span>
+              </h2>
+
+              <div class="space-y-4 mb-8">
+                <p>최근 들어 기륜광증에 관한 연구에서 상당히 특이한 사례들이 보고되기 시작했다.</p>
+                <p>기존의 광륜자들과 달리, 고통을 거의 경험하지 않는 환자들이 발견된 것이다.</p>
+                <p>이들은 전체 광륜자 가운데 약 1%에 해당하는 것으로 알려져 있다.</p>
+              </div>
+
+              <div class="space-y-8">
+                <div>
+                  <h3 class="text-lg font-bold text-cyan-900 dark:text-cyan-300 mb-3 font-sans">1. 기존 광륜자와의 차이</h3>
+                  <div class="space-y-4">
+                    <p>일반적인 광륜자들은 극심한 고통과 피로, 신체에 대한 역겨움에 시달린다.</p>
+                    <p>이러한 감정들은 그들의 사고를 붕괴시키고, 정상적인 판단을 불가능하게 만든다.</p>
+                    <p>그러나 새로운 변이 사례에서는 이러한 고통이 나타나지 않는다.</p>
+                    <p>그들에게 남아 있는 감정은 다음과 같다.</p>
+                    <ul class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3 font-sans text-sm font-bold">
+                      <li class="p-2.5 rounded bg-paper-sheet dark:bg-[#0b131e] border border-cyan-700/30 text-center">- 분노</li>
+                      <li class="p-2.5 rounded bg-paper-sheet dark:bg-[#0b131e] border border-cyan-700/30 text-center">- 질투</li>
+                      <li class="p-2.5 rounded bg-paper-sheet dark:bg-[#0b131e] border border-cyan-700/30 text-center">- 증오</li>
+                      <li class="p-2.5 rounded bg-paper-sheet dark:bg-[#0b131e] border border-cyan-700/30 text-center">- 타인에 대한 역겨움</li>
+                    </ul>
+                    <p>기존 광륜자에게서 발견되는 고통과 피로가 사실상 사라진 것이다.</p>
+                    <p>이는 상당히 중요한 차이다.</p>
+                    <p>기존 광륜자들은 시간이 지날수록 신체적·정신적 고통에 시달리며 전투력이 저하된다.</p>
+                    <p>그러나 이 새로운 변이들은 그러한 약화 과정을 동일한 방식으로 겪지 않는 것으로 보인다.</p>
+                    <p>더욱 위험한 것은 그들에게 냉정함까지 남아 있다는 사실이다.</p>
+                    <p>그들은 여전히 극단적인 폭력성을 보이지만, 자신의 행동을 수행하는 데 필요한 판단력과 상황 인식 능력을 유지하는 것으로 추정된다.</p>
+                    <p>즉, 폭력성은 그대로인데 전투를 수행하는 능력까지 보존된 셈이다.</p>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-bold text-cyan-900 dark:text-cyan-300 mb-3 font-sans">2. 신체와 기륜의 완전한 결합</h3>
+                  <div class="space-y-4">
+                    <p>이 변이 사례에서 가장 기이한 점은 기륜이 신체와 결합하는 방식이다.</p>
+                    <p>일반적인 광륜자들은 자신의 신체에 설치된 기륜을 극도로 역겨워한다.</p>
+                    <p>기륜을 자신의 몸에 속하지 않는 오염 물질로 인식하기 때문이다.</p>
+                    <p>그러나 새로운 변이들은 다르다.</p>
+                    <p>그들에게 기륜은 더 이상 외부에서 들어온 장치가 아니다.</p>
+                    <p>기륜은 뇌와 남아 있는 신체 장기들에까지 결합되어 있으며, 신체 구성 요소 그 자체로 취급된다.</p>
+                    <p>말 그대로 기륜이 자신의 몸인 것이다.</p>
+                    <p>이는 기존의 기륜광증 발생 가설에 상당한 의문을 제기한다.</p>
+                    <p>뇌가 기륜을 오염 물질로 인식한다는 것이 기존 가설의 핵심인데, 새로운 변이에서는 그 기륜이 오히려 신체의 일부로 완전히 정착한 것으로 보이기 때문이다.</p>
+                    <p>이들이 어떻게 이러한 상태에 도달했는지는 아직 밝혀지지 않았다.</p>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-bold text-cyan-900 dark:text-cyan-300 mb-3 font-sans">3. 타인의 기륜을 흡수하는 능력</h3>
+                  <div class="space-y-4">
+                    <p>더욱 심각한 문제는 이들의 기륜 결합 능력이 자신에게 설치된 기륜에만 국한되지 않는다는 것이다.</p>
+                    <p>이들은 타인의 기륜을 자신의 신체에 결합시키는 것이 가능하다고 한다.</p>
+                    <p>일반적인 인간이 기륜을 설치할 때는 의공사의 수술이 필요하며, 그 과정에서 극심한 고통이 발생한다.</p>
+                    <p>그러나 이 새로운 변이들은 타인의 기륜을 자신의 몸에 완벽하게 결합시킬 수 있다.</p>
+                    <p>단순히 기륜을 신체에 끼워 넣는 수준이 아니다.</p>
+                    <p>그 기륜을 자신의 신체 구성 요소로 받아들이고, 정상적으로 활용할 수 있는 것으로 보고되었다.</p>
+                    <p>이것이 사실이라면 기존의 기륜 설치 체계 자체를 뒤흔들 수 있는 현상이다.</p>
+                    <p>기륜을 설치하기 위해 필요한 전문적인 수술 과정과 의공사의 기술이 무의미해질 수 있기 때문이다.</p>
+                    <p>무엇보다 이들은 연전연승을 거듭할수록 강해진다.</p>
+                    <p>다른 사람을 쓰러뜨리고, 그들의 기륜을 자신의 몸에 결합시키며, 전투를 반복할수록 더 많은 기륜을 확보한다.</p>
+                    <p>일반적인 광륜자들이 전투를 지속할수록 약해지는 것과는 완전히 반대되는 양상이다.</p>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-bold text-cyan-900 dark:text-cyan-300 mb-3 font-sans">4. 대응을 위한 다섯 대기업</h3>
+                  <div class="space-y-4">
+                    <p>이 새로운 변이의 출현은 기업들에게도 상당한 충격을 안겨 준 것으로 보인다.</p>
+                    <p>기존의 광륜자는 전투력이 강력하더라도 시간이 지나면 약화된다는 특성이 있었다.</p>
+                    <p>따라서 전문 대응 부대가 이를 이용하여 제거할 수 있었다.</p>
+                    <p>그러나 새로운 변이는 그러한 대응 방식이 통하지 않을 가능성이 높다.</p>
+                    <p>고통에 의한 전투력 저하가 나타나지 않고, 냉정한 판단력까지 유지하며, 타인의 기륜을 자신의 것으로 만들 수 있기 때문이다.</p>
+                    <p>이러한 존재가 전투에서 승리할수록 더욱 강해진다면, 기존의 광륜자 대응 체계만으로는 해결할 수 없는 문제가 된다.</p>
+                    <p>현지에서 확인한 자료에 따르면 이 새로운 현상에 대응하기 위해 무려 다섯 개의 대기업이 별도로 설립되었다고 한다.</p>
+                    <p>이들이 어떤 방식으로 운영되는지, 어떠한 무력을 보유하고 있는지, 서로 협력하는 관계인지 경쟁하는 관계인지는 아직 충분히 확인하지 못했다.</p>
+                    <p>그러나 한 가지는 분명하다.</p>
+                    <p>기업들이 이 현상을 단순한 의료 사고나 치안 문제로 취급하지 않는다는 것이다.</p>
+                    <p>그들은 별도의 대기업 다섯 개를 설립할 정도로 이 변이를 중대한 위협으로 판단하고 있다.</p>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-bold text-cyan-900 dark:text-cyan-300 mb-3 font-sans">5. 미지의 종착점</h3>
+                  <div class="space-y-4">
+                    <p>가장 우려스러운 점은 이 변이들이 최종적으로 어떤 존재가 될 것인지 아무도 모른다는 것이다.</p>
+                    <p>이들은 이미 기존의 기륜광증 환자들과는 다른 양상을 보이고 있다.</p>
+                    <p>기륜을 오염 물질로 인식하지 않으며, 자신의 신체에 완전히 결합시킨다.</p>
+                    <p>고통에 시달리지 않고, 폭력성을 유지하며, 타인의 기륜을 자신의 것으로 받아들인다.</p>
+                    <p>그렇다면 기륜을 계속 흡수한 이들은 어디까지 성장할 수 있을까?</p>
+                    <p>기륜의 수가 많아질수록 일반적인 인간의 신체 구조에서 더욱 멀어질 것이다.</p>
+                    <p>뇌와 장기, 골격과 근육까지 기륜으로 대체되거나 결합된 상태에서 그들은 과연 인간이라고 부를 수 있을까?</p>
+                    <p>혹은 기륜이 인간의 몸을 잠식한 것이 아니라, 인간이라는 존재가 기륜을 중심으로 새로운 형태로 재구성되고 있는 것일까?</p>
+                    <p>현재로서는 어떠한 답도 내릴 수 없다.</p>
+                    <p>그들의 끝이 무엇인지는 아무도 모른다.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅹ. 사회적 영향 -->
+          <section id="sec-10" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅹ.</span>
+              <span>사회적 영향 — 기륜은 누구를 위한 기술인가?</span>
+            </h2>
+            <div class="space-y-8">
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">1. 기륜의 보편화</h3>
+                <div class="space-y-4">
+                  <p>기륜은 이 세계에서 상당히 보편적인 기술로 자리 잡은 것으로 보인다.</p>
+                  <p>전투용 기륜을 설치하는 사람이 가장 많지만, 일상용과 정보용 기륜 역시 꾸준히 채택되고 있다.</p>
+                  <p>이는 기륜이 단순히 일부 부유층이나 특수한 군사 집단만이 사용하는 기술이 아니라는 사실을 보여 준다.</p>
+                  <p>물론 설치 비용과 의공사의 수술비를 고려하면 경제적인 부담은 상당할 것이다.</p>
+                  <p>그러나 사람들은 그 비용을 지불하면서까지 기륜을 설치한다.</p>
+                  <p>이유는 다양하다.</p>
+                  <div class="p-4 bg-paper-card/70 dark:bg-terminal-card/70 border-l-2 border-amber-600 space-y-1.5 my-3 italic text-paper-muted dark:text-slate-300">
+                    <p>더 강해지고 싶어서.</p>
+                    <p>더 편리하게 살고 싶어서.</p>
+                    <p>더 많은 정보를 얻고 싶어서.</p>
+                    <p>다른 사람보다 우위에 서고 싶어서.</p>
+                    <p>혹은 그저 자신의 몸에 만족하지 못해서.</p>
+                  </div>
+                  <p>어떠한 이유든 기륜은 인간의 욕망을 실현하는 수단으로 기능한다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">2. 기륜 사용자에 대한 사회적 인식</h3>
+                <div class="space-y-4">
+                  <p>기륜 사용자를 바라보는 사회적 시선은 상당히 복잡할 것으로 추정된다.</p>
+                  <p>한편으로 기륜은 능력의 증명이 될 수 있다.</p>
+                  <p>고성능 기륜을 설치한 사람은 일반인보다 강력한 신체 능력을 보유할 수 있으며, 특정 분야에서 높은 경쟁력을 확보할 수 있다.</p>
+                  <p>다른 한편으로 기륜은 위험의 상징이기도 하다.</p>
+                  <p>기륜을 지나치게 많이 설치하면 기륜광증이 발현할 수 있다는 사실은 이미 널리 알려져 있다.</p>
+                  <p>그렇기에 기륜을 많이 설치한 사람은 강력한 존재로 인정받는 동시에 잠재적인 위험 요소로 취급될 수도 있다.</p>
+                  <p>특히 20개 이상의 기륜을 설치한 사람은 언제든 기륜광증이 발현할 수 있다는 위험을 안고 있다.</p>
+                  <p>그럼에도 60개를 설치하고도 멀쩡한 사람들이 존재한다는 사실은 사람들에게 잘못된 희망을 심어 줄 수 있다.</p>
+                  <p>누군가는 자신도 그들과 같은 특별한 사람이라고 생각할 것이다.</p>
+                  <p>그리고 그 믿음은 또 다른 기륜 설치로 이어진다.</p>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold text-paper-ink dark:text-amber-200/90 mb-3 font-sans">3. 기업과 기륜</h3>
+                <div class="space-y-4">
+                  <p>이 세계에서 기륜은 기업과도 밀접하게 연결되어 있다.</p>
+                  <p>기업들은 도시를 운영하고, 치안 병력을 보유하며, 기륜광증에 대한 대응 체계까지 구축하고 있다.</p>
+                  <p>기륜이 보편화된 사회에서 기업이 기륜 관련 산업에 개입하지 않을 이유는 없다.</p>
+                  <p>기륜의 생산과 유통, 설치 및 유지보수는 모두 거대한 산업이 될 수 있기 때문이다.</p>
+                  <p>특히 전투용 기륜은 군사적 가치가 매우 높다.</p>
+                  <p>개인의 전투력을 직접적으로 향상시킬 수 있는 장치인 만큼, 기업들은 이를 통해 자신들의 무력과 경쟁력을 확보할 수 있을 것이다.</p>
+                  <p>그러나 동시에 기륜광증이라는 심각한 부작용을 관리해야 한다.</p>
+                  <p>기륜을 많이 설치한 인간은 강력한 전투원이 될 수 있지만, 언제든 광륜자로 변할 가능성이 존재한다.</p>
+                  <p>기업 입장에서는 이들을 통제하고 관리하는 일이 상당히 중요할 것이다.</p>
+                  <p>이는 기륜이라는 기술이 단순히 개인의 능력을 높이는 수단을 넘어, 도시의 치안과 기업의 군사력, 경제 구조까지 영향을 미치는 핵심 산업임을 보여 준다.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅺ. 관찰자의 견해 -->
+          <section id="sec-11" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅺ.</span>
+              <span>관찰자의 견해 — 인간은 기계가 되기를 원하는가?</span>
+            </h2>
+            <div class="space-y-4">
+              <p>나는 지금까지 여러 세계를 관찰해 왔다.</p>
+              <p>그중에는 신체를 마법으로 강화하는 세계도 있었고, 유전자를 자유롭게 조작하는 세계도 있었으며, 정신과 육체를 분리하여 서로 다른 형태로 발전시키는 세계도 있었다.</p>
+              <p>그러나 이 세계의 기륜은 그중에서도 상당히 독특한 기술이다.</p>
+              <p>그것은 인간이 자신의 신체적 한계를 극복하기 위해 만들어 낸 기술이지만, 동시에 인간이 자신의 신체를 혐오하게 만드는 기술이기도 하다.</p>
+              <p>가장 흥미로운 점은 기륜이 인간에게 제공하는 능력과 기륜이 인간에게서 빼앗는 것이 서로 밀접하게 연결되어 있다는 사실이다.</p>
+              <p>기륜을 설치하면 강해진다.</p>
+              <p>그러나 기륜을 제거하려고 하면 고통받는다.</p>
+              <p>기륜을 계속 설치하면 더 강해질 수 있다.</p>
+              <p>그러나 일정한 한계를 넘어서면 자신의 정신을 잃을 수 있다.</p>
+              <p>그럼에도 일부 인간은 그 한계를 넘어선다.</p>
+              <p>60개의 기륜을 설치하고도 정상적으로 살아가는 사람들이 존재한다.</p>
+              <p>그들은 이 세계에서 특별한 존재로 취급될 것이다.</p>
+              <p>하지만 나는 그들을 단순히 특별하다고 평가하고 싶지 않다.</p>
+              <p>그들이 정말로 기륜을 이겨 낸 것인지, 아니면 아직 기륜광증이 발현하지 않았을 뿐인지 알 수 없기 때문이다.</p>
+              <p>무엇보다도 새로운 변이의 존재는 이 세계의 기륜 기술이 앞으로 어떤 방향으로 발전할 것인지 더욱 불확실하게 만든다.</p>
+              <p>기륜을 완전히 자신의 신체로 받아들인 존재.</p>
+              <p>고통을 느끼지 않으며, 타인의 기륜까지 흡수하는 존재.</p>
+              <p>그들은 기존의 기륜 사용자들이 도달할 수 없었던 영역에 발을 들여놓았을지도 모른다.</p>
+              <p>그러나 그 끝에 무엇이 기다리고 있는지는 아무도 모른다.</p>
+
+              <div class="mt-8 p-5 sm:p-6 bg-paper-card dark:bg-[#131824] border border-paper-border dark:border-slate-700 rounded-md space-y-4">
+                <h3 class="text-lg font-bold text-amber-800 dark:text-amber-400 font-sans">개인적인 의문</h3>
+                <p>나는 한 가지 질문을 남기고 싶다.</p>
+                <p>인간의 신체를 기계로 대체하는 행위가 인간을 더욱 강하게 만드는 것이라면, 그 기계가 인간의 정신마저 파괴하기 시작했을 때에도 그것을 진보라고 부를 수 있을까?</p>
+                <p>기륜광증 환자들은 자신들의 몸을 역겨워한다.</p>
+                <p>그러나 그들이 혐오하는 것은 단순히 기계로 대체된 신체가 아니다.</p>
+                <p>그들은 자신이 더 이상 과거의 자신이 아니라는 사실을 견디지 못하는 것처럼 보인다.</p>
+                <p>자신의 몸이 변했다는 사실.</p>
+                <p>자신의 몸을 되돌릴 수 없다는 사실.</p>
+                <p>자신이 원했던 강함을 얻기 위해 무엇을 잃었는지 깨닫게 되었다는 사실.</p>
+                <p>어쩌면 기륜광증은 인간이 기계로 변하는 과정에서 발생하는 단순한 부작용이 아닐지도 모른다.</p>
+                <p>인간이 자기 자신을 잃어버렸다는 사실을 뒤늦게 깨달았을 때 나타나는, 가장 끔찍한 형태의 저항일 수도 있다.</p>
+                <p>물론 이 역시 나의 개인적인 해석에 불과하다.</p>
+                <p>그러나 적어도 내가 직접 확인한 광륜자들의 모습은 그러한 생각을 떨쳐 내기 어렵게 만들었다.</p>
+                <p>그들은 비명을 지르고 있었다.</p>
+                <p>자신의 몸을 찢어발기고, 타인의 몸을 자신의 몸에 끼워 넣으려 하면서도 계속 비명을 지르고 있었다.</p>
+                <p>그리고 그들을 바라보는 사람들은 그저 기다렸다.</p>
+                <p>그들이 약해질 때까지.</p>
+                <p>미사일을 발사할 때까지.</p>
+                <p>마침내 그 비명이 멈출 때까지.</p>
+                <p>나는 그 모습을 보면서 이 세계의 인간들이 기륜을 얼마나 두려워하는지 이해할 수 있었다.</p>
+                <p>그들은 기륜을 두려워하면서도 기륜을 원한다.</p>
+                <p>기륜이 자신을 파괴할 수 있다는 사실을 알면서도 기륜을 설치한다.</p>
+                <p>그리고 자신이 특별하다고 믿는다.</p>
+                <p>어쩌면 이것이야말로 기륜이라는 기술이 이 세계에 남긴 가장 큰 모순일 것이다.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ⅻ. 최종 결론 및 관찰 기록 -->
+          <section id="sec-12" class="doc-section scroll-mt-20">
+            <h2 class="text-xl sm:text-2xl font-bold text-paper-ink dark:text-white border-b border-paper-border dark:border-slate-700 pb-2.5 mb-5 flex items-baseline gap-2.5">
+              <span class="font-mono text-amber-700 dark:text-amber-400 text-lg">Ⅻ.</span>
+              <span>최종 결론 및 관찰 기록</span>
+            </h2>
+            <div class="space-y-4">
+              <p>기륜은 인간의 신체를 기계적으로 증강하는 기술이다.</p>
+              <p>전투력과 생산성, 정보 처리 및 일상생활의 편의를 향상시킬 수 있으며, 인간이 기존에 보유하지 못했던 능력을 구현할 수 있도록 한다.</p>
+              <p>그러나 그 대가 역시 상당하다.</p>
+              <p>설치 과정에서 발생하는 극심한 고통, 기륜을 제거할 수 없도록 만드는 기륜의존증, 그리고 일정 수준 이상의 기륜을 설치했을 때 발생할 수 있는 기륜광증은 이 기술이 결코 무해하지 않다는 사실을 보여 준다.</p>
+              <p>특히 기륜광증은 단순한 신체적 부작용이 아니라, 인간의 정신과 신체가 동시에 붕괴하는 심각한 현상이다.</p>
+              <p>기존의 광륜자들은 결국 자신의 신체에 대한 역겨움과 고통에 잠식되어 정상적인 생활을 유지하지 못한다.</p>
+              <p>그들을 처리하는 기업의 대응 방식 역시 상당히 비정하다.</p>
+              <p>그러나 최근 발견된 새로운 변이는 기존의 모든 대응 체계에 의문을 제기하고 있다.</p>
+              <p>고통을 느끼지 않으며, 냉정함을 유지하고, 타인의 기륜을 자신의 신체에 완전히 결합시키는 존재들.</p>
+              <p>그들은 기존의 광륜자와는 전혀 다른 방향으로 발전하고 있다.</p>
+              <p>이들이 최종적으로 어떠한 존재가 될 것인지, 얼마나 많은 기륜을 흡수할 수 있는지, 그리고 그들의 출현이 기륜 기술 자체에 어떠한 변화를 가져올지는 아직 알 수 없다.</p>
+              <p>따라서 나는 이 세계의 기륜을 단순한 신체 증강 기술로 분류하는 것을 보류하고자 한다.</p>
+              <p>기륜은 이미 의료와 산업, 군사 및 사회 구조 전반에 영향을 미치고 있다.</p>
+              <p>그리고 무엇보다도 인간의 정신에까지 개입하는 기술이다.</p>
+              <p>인간은 기륜을 통해 자신의 육체를 확장한다. 그러나 그 확장이 어디까지 허용될 수 있는지는 아직 아무도 증명하지 못했다.</p>
+              <p>나는 이 세계의 기륜에 관한 관찰을 계속할 예정이다.</p>
+              <p>특히 최근 등장한 고통을 느끼지 않는 광륜자들에 대해서는 별도의 조사 기록을 작성할 필요가 있다.</p>
+              <p>그들이 단순한 예외인지, 기륜이라는 기술이 도달할 수 있는 새로운 진화 단계인지, 혹은 이 세계가 아직 이해하지 못한 전혀 다른 현상인지는 확인되지 않았다.</p>
+              <p>다만 한 가지는 확실하다.</p>
+              <p>이 세계의 인간들은 자신의 육체를 기계로 바꾸고 있다.</p>
+              <p class="font-bold text-paper-ink dark:text-white">그리고 그 기계가 인간을 어디까지 바꾸어 놓을지는 아직 아무도 모른다.</p>
+            </div>
+          </section>
+
+          <!-- 관찰 기록 종료 및 추가 조사 필요 항목 -->
+          <section id="sec-end" class="doc-section scroll-mt-20 pt-8 mt-12 border-t-2 border-paper-ink/80 dark:border-slate-600">
+            <div class="bg-paper-card dark:bg-[#0d111a] border border-paper-border dark:border-slate-700 rounded-md p-6 sm:p-8 font-mono">
+              <div class="text-center mb-6">
+                <span class="inline-block px-4 py-1.5 bg-paper-ink text-paper-sheet dark:bg-amber-500/20 dark:text-amber-400 dark:border dark:border-amber-500/40 font-bold text-sm tracking-widest rounded-xs">
+                  [관찰 기록 종료]
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm border-b border-paper-border dark:border-slate-800 pb-5 mb-6">
+                <div><span class="text-paper-muted dark:text-slate-400">작성자:</span> <strong>관찰학자 베라 반스(Vera Barnes)</strong></div>
+                <div><span class="text-paper-muted dark:text-slate-400">소속:</span> <strong>불명</strong></div>
+              </div>
+
+              <div class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm sm:text-base font-bold text-amber-800 dark:text-amber-400">추가 조사 필요 항목:</h3>
+                  <span class="text-[11px] text-slate-500 no-print">(항목 클릭 시 조사 상태 마킹)</span>
+                </div>
+                <ol id="investigation-checklist" class="space-y-2.5 text-xs sm:text-sm font-sans">
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">1.</span>
+                    <span class="item-text">기륜 설치 과정에서 발생하는 마취 저항성 고통의 발생 원인</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">2.</span>
+                    <span class="item-text">기륜의존증과 뇌의 신경학적 적응 과정 사이의 상관관계</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">3.</span>
+                    <span class="item-text">뇌의 마지막 발악 가설에 대한 의학적 검증</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">4.</span>
+                    <span class="item-text">기륜광증 환자의 완전한 기륜 해체 이후에도 지속되는 정신적 붕괴의 원인</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">5.</span>
+                    <span class="item-text">고통을 느끼지 않는 광륜자의 신체 구성 및 기륜 결합 원리</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">6.</span>
+                    <span class="item-text">타인의 기륜을 완전히 자신의 신체로 받아들이는 현상의 원인</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">7.</span>
+                    <span class="item-text">해당 변이에 대응하기 위해 설립된 다섯 대기업의 실체</span>
+                  </li>
+                  <li onclick="soundFx.click(); toggleCheckItem(this)" class="p-2.5 rounded bg-paper-sheet/70 dark:bg-terminal-card/90 border border-paper-border dark:border-slate-800 hover:border-amber-500/60 cursor-pointer flex items-start gap-2.5 transition">
+                    <span class="font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">8.</span>
+                    <span class="item-text">기륜을 지속적으로 흡수하는 변이 개체의 최종적인 변화 양상</span>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="p-4 rounded bg-amber-500/10 border border-amber-600/30 text-xs sm:text-sm font-sans leading-relaxed">
+                <strong class="font-mono text-amber-800 dark:text-amber-400">비고:</strong> 본 문서에 기재된 기륜광증의 발생 원인은 현지 의료기관에서 유력하게 취급하는 가설을 토대로 서술하였다. 확정된 의학적 사실과 구분하여 해석할 것.
+              </div>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <footer class="mt-6 text-center font-mono text-xs text-paper-muted dark:text-slate-500 pb-8 no-print">
+        <p>ARCHIVE RECORD // OBSERVER: VERA BARNES // END OF TRANSMISSION</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="access-denied-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 font-mono text-xs bg-[#14090c] text-red-400 border border-red-500/70 px-4 py-3 rounded shadow-2xl flex items-center gap-3 no-print">
+    <i class="fa-solid fa-shield-halved text-red-500 text-base animate-pulse"></i>
+    <div>
+      <div class="font-bold text-red-300">ACCESS DENIED: LEVEL-5 CLEARANCE REQUIRED</div>
+      <div class="text-[11px] text-red-400/90">권한 부족 — 최고 보안 등급으로 영구 검열된 항목입니다.</div>
+    </div>
+  </div>
+
+  <!-- Web Audio API 및 다크 앰비언트 BGM 엔진 스크립트 -->
+  <script>
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      boot() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.4);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+
+      click() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      sliderTick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }
+
+      terminalSwitch() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(660, now + 0.05);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      accessDenied() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.setValueAtTime(110, now + 0.1);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+    }
+
+    const soundFx = new AudioEngine();
+
+    // 다크 앰비언트 BGM 신시사이저 엔진
+    class DarkAmbientBGM {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.masterGain = null;
+        this.nodes = [];
+        this.interval = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      start() {
+        this.init();
+        if (!this.ctx || this.isPlaying) return;
+        this.isPlaying = true;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
+
+        // 저음 드론 패드 (D2, A1 등 서늘한 앰비언트 코드)
+        const freqs = [73.42, 110.0, 146.83]; // D2, A2, D3
+        freqs.forEach(f => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const filter = this.ctx.createBiquadFilter();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, this.ctx.currentTime);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(320, this.ctx.currentTime);
+
+          gain.gain.setValueAtTime(0.03, this.ctx.currentTime);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+
+          osc.start();
+          this.nodes.push(osc);
+        });
+
+        // 불길한 신스 패드 반복음
+        this.interval = setInterval(() => {
+          if (!this.isPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const filter = this.ctx.createBiquadFilter();
+
+          const notes = [293.66, 349.23, 440.0, 523.25]; // D4, F4, A4, C5
+          const note = notes[Math.floor(Math.random() * notes.length)];
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(note, now);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(note * 1.5, now);
+          filter.Q.setValueAtTime(3, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.018, now + 1.2);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.5);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+
+          osc.start(now);
+          osc.stop(now + 4.6);
+        }, 3200);
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.interval) clearInterval(this.interval);
+        this.nodes.forEach(n => {
+          try { n.stop(); } catch(e) {}
+        });
+        this.nodes = [];
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.5);
+        }
+      }
+
+      toggle() {
+        if (this.isPlaying) {
+          this.stop();
+          return false;
+        } else {
+          this.start();
+          return true;
+        }
+      }
+    }
+
+    const ambientBgm = new DarkAmbientBGM();
+
+    function toggleAmbientBgm() {
+      const state = ambientBgm.toggle();
+      const label = document.getElementById('bgm-label');
+      const icon = document.getElementById('bgm-icon');
+      if (state) {
+        label.textContent = 'BGM: ON';
+        icon.className = 'fa-solid fa-compact-disc animate-spin text-cyan-400';
+      } else {
+        label.textContent = 'BGM: OFF';
+        icon.className = 'fa-solid fa-compact-disc text-slate-500';
+      }
+    }
+
+    function toggleAudioEngine() {
+      const state = soundFx.toggle();
+      const label = document.getElementById('audio-label');
+      const icon = document.getElementById('audio-icon');
+      if (state) {
+        label.textContent = 'SFX: ON';
+        icon.className = 'fa-solid fa-volume-high';
+        soundFx.click();
+      } else {
+        label.textContent = 'SFX: OFF';
+        icon.className = 'fa-solid fa-volume-xmark';
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const ripple = document.createElement('div');
+      ripple.className = 'click-ripple';
+      ripple.style.left = (e.pageX - 15) + 'px';
+      ripple.style.top = (e.pageY - 15) + 'px';
+      ripple.style.width = '30px';
+      ripple.style.height = '30px';
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+
+    // 인트로 복호화 애니메이션
+    const decryptionOverlay = document.getElementById('decryption-overlay');
+    const decryptBar = document.getElementById('decrypt-bar');
+    const decryptPercent = document.getElementById('decrypt-percent');
+    const decryptTitle = document.getElementById('decrypt-title');
+    let introDismissed = false;
+    let decryptProgress = 0;
+
+    function dismissIntroOverlay(immediate = false) {
+      if (introDismissed) return;
+      introDismissed = true;
+      clearInterval(decryptInterval);
+      soundFx.boot();
+
+      if (decryptBar) decryptBar.style.width = '100%';
+      if (decryptPercent) decryptPercent.textContent = '100%';
+      if (decryptTitle) {
+        decryptTitle.textContent = 'ACCESS GRANTED';
+        decryptTitle.classList.remove('text-white');
+        decryptTitle.classList.add('text-emerald-400');
+      }
+
+      if (!decryptionOverlay) return;
+      setTimeout(() => {
+        decryptionOverlay.style.transitionDuration = '300ms';
+        decryptionOverlay.style.opacity = '0';
+        decryptionOverlay.style.pointerEvents = 'none';
+        setTimeout(() => decryptionOverlay.style.display = 'none', 310);
+      }, immediate ? 50 : 180);
+    }
+
+    const decryptInterval = setInterval(() => {
+      if (introDismissed) {
+        clearInterval(decryptInterval);
+        return;
+      }
+      decryptProgress += 12;
+      if (decryptProgress >= 100) {
+        decryptProgress = 100;
+        if (decryptBar) decryptBar.style.width = '100%';
+        if (decryptPercent) decryptPercent.textContent = '100%';
+        dismissIntroOverlay(false);
+      } else {
+        if (decryptBar) decryptBar.style.width = decryptProgress + '%';
+        if (decryptPercent) decryptPercent.textContent = decryptProgress + '%';
+      }
+    }, 90);
+
+    document.addEventListener('keydown', (e) => {
+      if (!introDismissed && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        dismissIntroOverlay(true);
+      }
+    });
+
+    const tocData = [
+      { id: 'interactive-simulator', title: '신경계 부하 시뮬레이터' },
+      { id: 'sec-1', title: 'Ⅰ. 서론 — 인간은 어디까지 자신을 바꿀 수 있는가?' },
+      { id: 'sec-2', title: 'Ⅱ. 기륜의 개념과 기본 원리' },
+      { id: 'sec-3', title: 'Ⅲ. 기륜의 설치 — 최초의 대가' },
+      { id: 'sec-4', title: 'Ⅳ. 기륜의 분류와 활용' },
+      { id: 'sec-5', title: 'Ⅴ. 기륜의존증(機輪依存症)' },
+      { id: 'sec-6', title: 'Ⅵ. 기륜광증(機輪狂症)' },
+      { id: 'sec-7', title: 'Ⅶ. 기륜광증의 발생 원인' },
+      { id: 'sec-8', title: 'Ⅷ. 기륜폭주자와 광륜자' },
+      { id: 'sec-9', title: 'Ⅸ. 새로운 변이 — 고통 없는 광륜자' },
+      { id: 'sec-10', title: 'Ⅹ. 사회적 영향' },
+      { id: 'sec-11', title: 'Ⅺ. 관찰자의 견해' },
+      { id: 'sec-12', title: 'Ⅻ. 최종 결론 및 관찰 기록' },
+      { id: 'sec-end', title: '추가 조사 필요 항목 및 비고' }
+    ];
+
+    const desktopTocNav = document.getElementById('desktop-toc-nav');
+    const mobileTocNav = document.getElementById('mobile-toc-nav');
+    const mobileDrawer = document.getElementById('mobile-drawer');
+    const mobileDrawerBackdrop = document.getElementById('mobile-drawer-backdrop');
+
+    function closeMobileDrawer() {
+      mobileDrawer.classList.add('-translate-x-full');
+      mobileDrawerBackdrop.classList.add('hidden');
+    }
+
+    tocData.forEach(item => {
+      const linkClass = 'block px-2.5 py-1.5 rounded text-paper-muted dark:text-slate-400 hover:text-amber-700 dark:hover:text-amber-400 hover:bg-amber-500/10 transition truncate';
+      const dLink = document.createElement('a');
+      dLink.href = `#${item.id}`;
+      dLink.textContent = item.title;
+      dLink.className = linkClass;
+      dLink.onclick = () => soundFx.click();
+      desktopTocNav.appendChild(dLink);
+
+      const mLink = document.createElement('a');
+      mLink.href = `#${item.id}`;
+      mLink.textContent = item.title;
+      mLink.className = linkClass;
+      mLink.onclick = () => { soundFx.click(); closeMobileDrawer(); };
+      mobileTocNav.appendChild(mLink);
+    });
+
+    document.getElementById('mobile-toc-toggle').addEventListener('click', () => {
+      mobileDrawer.classList.remove('-translate-x-full');
+      mobileDrawerBackdrop.classList.remove('hidden');
+    });
+    mobileDrawerBackdrop.addEventListener('click', closeMobileDrawer);
+
+    const readingProgress = document.getElementById('reading-progress');
+    const tocPercentBadge = document.getElementById('toc-percent-badge');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+      readingProgress.style.width = pct + '%';
+      if (tocPercentBadge) tocPercentBadge.textContent = pct + '%';
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.06 });
+    document.querySelectorAll('.doc-section').forEach(sec => observer.observe(sec));
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-label').textContent = isDark ? '종이 서류 모드' : '다크 터미널 모드';
+    }
+
+    const accessDeniedToast = document.getElementById('access-denied-toast');
+    let deniedToastTimer = null;
+    function triggerAccessDenied(targetEl) {
+      soundFx.accessDenied();
+      if (targetEl) {
+        targetEl.classList.remove('denied-shake');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('denied-shake');
+      }
+      const redactLabel = document.getElementById('redact-label');
+      if (redactLabel) redactLabel.textContent = '권한 부족 (잠금됨)';
+      if (accessDeniedToast) {
+        accessDeniedToast.classList.remove('opacity-0', 'translate-y-3');
+        clearTimeout(deniedToastTimer);
+        deniedToastTimer = setTimeout(() => {
+          accessDeniedToast.classList.add('opacity-0', 'translate-y-3');
+          if (redactLabel) redactLabel.textContent = '기밀 잠금 (해제 불가)';
+        }, 2400);
+      }
+    }
+
+    function filterCategory(cat) {
+      document.querySelectorAll('.cat-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-600', 'text-white', 'font-bold');
+        btn.classList.add('bg-paper-card', 'dark:bg-slate-800');
+      });
+      event.currentTarget.classList.add('bg-amber-600', 'text-white', 'font-bold');
+      event.currentTarget.classList.remove('bg-paper-card', 'dark:bg-slate-800');
+
+      document.querySelectorAll('.cat-block').forEach(block => {
+        if (cat === 'all' || block.dataset.cat === cat) block.style.display = 'block';
+        else block.style.display = 'none';
+      });
+    }
+
+    function toggleCheckItem(li) {
+      li.classList.toggle('opacity-60');
+      li.querySelector('.item-text').classList.toggle('line-through');
+    }
+
+    // 신경계 시뮬레이터 및 뇌파 차트
+    const slider = document.getElementById('girun-count-slider');
+    const countDisplay = document.getElementById('girun-count-display');
+    const nodesLayer = document.getElementById('girun-nodes-layer');
+    const nervousSystem = document.getElementById('nervous-system');
+    const brainNode = document.getElementById('brain-node');
+    const scanStatusCode = document.getElementById('scan-status-code');
+    const energyVal = document.getElementById('energy-consumption-val');
+    const diagBox = document.getElementById('diagnostic-box');
+    const diagBadge = document.getElementById('diag-stage-badge');
+    const diagRisk = document.getElementById('diag-risk-rate');
+    const diagQuote = document.getElementById('diag-quote');
+    const diagDesc = document.getElementById('diag-desc');
+    const waveHzLabel = document.getElementById('wave-hz-label');
+
+    let currentPreset = 'normal';
+    let currentGirunCount = 0;
+
+    const implantCoords = [
+      [62,110],[158,110],[50,152],[170,152],[90,195],[130,195],[85,245],[135,245],
+      [92,85],[128,85],[95,115],[125,115],[110,95],[110,130],[75,78],[145,78],
+      [55,132],[165,132],[46,165],[174,165],[100,32],[120,32],[110,22],[110,55],
+      [88,168],[132,168],[82,218],[138,218],[78,258],[142,258],[98,70],[122,70],
+      [86,102],[134,102],[88,138],[132,138],[110,72],[110,112],[110,148],[68,95],
+      [152,95],[58,142],[162,142],[94,182],[126,182],[90,230],[130,230],[103,42],
+      [117,42],[95,28],[125,28],[84,120],[136,120],[102,102],[118,102],[102,126],
+      [118,126],[72,118],[148,118],[110,162]
+    ];
+
+    function setPreset(preset, val) {
+      currentPreset = preset;
+      slider.value = val;
+      updateSimulator(val);
+    }
+
+    function updateSimulator(count) {
+      currentGirunCount = parseInt(count, 10);
+      countDisplay.textContent = currentGirunCount;
+      soundFx.sliderTick();
+
+      nodesLayer.innerHTML = '';
+      let nodeColor = '#f59e0b';
+      if (currentPreset === 'variant1pct') nodeColor = '#06b6d4';
+      else if (currentPreset === 'combat12') nodeColor = '#38bdf8';
+      else if (currentGirunCount >= 20) nodeColor = '#ef4444';
+
+      for (let i = 0; i < currentGirunCount; i++) {
+        const [cx, cy] = implantCoords[i % implantCoords.length];
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', cx);
+        circle.setAttribute('cy', cy);
+        circle.setAttribute('r', i >= 20 ? '3.3' : '2.7');
+        circle.setAttribute('fill', nodeColor);
+        circle.setAttribute('stroke', '#ffffff');
+        circle.setAttribute('stroke-width', '0.6');
+        nodesLayer.appendChild(circle);
+      }
+
+      const energyPct = 100 + currentGirunCount * 8;
+      energyVal.textContent = `${energyPct}% (기본 대비 +${currentGirunCount * 8}% 식사 요구)`;
+
+      if (currentPreset === 'variant1pct') {
+        nervousSystem.setAttribute('stroke', '#06b6d4');
+        brainNode.setAttribute('fill', 'rgba(6, 182, 212, 0.45)');
+        scanStatusCode.textContent = 'VARIANT-1% // ASSIMILATED';
+        scanStatusCode.className = 'text-cyan-500 font-bold';
+        diagBox.className = 'p-4 rounded border border-cyan-500/50 bg-cyan-950/20 transition-colors duration-300';
+        diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400';
+        diagBadge.textContent = 'ANOMALY (전체 광륜자의 1%): 고통 없는 완전 결합 변이';
+        diagRisk.textContent = '고통/피로: 0% | 냉정함 유지';
+        diagQuote.textContent = '"기륜은 뇌와 남아 있는 신체 장기들에까지 결합되어 있으며, 신체 구성 요소 그 자체로 취급된다."';
+        diagDesc.textContent = '고통과 피로가 사라지고 냉정한 판단력을 유지하며, 타인의 기륜을 흡수해 자신의 신체에 완벽히 결합시킵니다. 대응을 위해 다섯 대기업이 별도 설립되었습니다.';
+        waveHzLabel.textContent = 'SYNCHRONIZED // PERFECT MERGE';
+      } else if (currentPreset === 'combat12') {
+        nervousSystem.setAttribute('stroke', '#38bdf8');
+        brainNode.setAttribute('fill', 'rgba(56, 189, 248, 0.35)');
+        scanStatusCode.textContent = 'COMBAT UNIT // STABLE';
+        scanStatusCode.className = 'text-sky-600 dark:text-sky-400 font-bold';
+        diagBox.className = 'p-4 rounded border border-sky-600/40 bg-sky-950/15 transition-colors duration-300';
+        diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-sky-800 dark:text-sky-400';
+        diagBadge.textContent = 'STAGE 1: 일반 전투원 (기륜 12개 장착)';
+        diagRisk.textContent = '광증 발현 위험도: 낮음 (의존증 초기)';
+        diagQuote.textContent = '"전투용 기륜은 인간의 신체 능력을 직접적으로 보강하거나, 기존에 존재하지 않았던 전투 기능을 부여한다."';
+        diagDesc.textContent = '근력 및 반응 속도가 극대화된 전투원 상태입니다. 아직 20개 임계점을 넘지 않아 광증 위험은 적으나 기륜의존증 징후가 나타납니다.';
+        waveHzLabel.textContent = 'COMBAT SYNC // 18Hz';
+      } else if (currentGirunCount === 0) {
+        nervousSystem.setAttribute('stroke', '#10b981');
+        brainNode.setAttribute('fill', 'rgba(16, 185, 129, 0.25)');
+        scanStatusCode.textContent = 'NORMAL // UNMODIFIED';
+        scanStatusCode.className = 'text-emerald-600 dark:text-emerald-400 font-bold';
+        diagBox.className = 'p-4 rounded border border-emerald-600/40 bg-emerald-950/10 transition-colors duration-300';
+        diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400';
+        diagBadge.textContent = 'STAGE 0: 순수 생체 상태';
+        diagRisk.textContent = '광증 발현율: 0%';
+        diagQuote.textContent = '"본래 신체를 온전히 보존하고 있는 사람조차 그것을 일종의 불필요한 구시대적 유산처럼 취급하는 모습을 보였다."';
+        diagDesc.textContent = '기륜이 설치되지 않은 상태입니다. 마취 저항성 설치 고통이나 기륜의존증이 없습니다.';
+        waveHzLabel.textContent = 'STABLE // 12Hz';
+      } else if (currentGirunCount < 20) {
+        nervousSystem.setAttribute('stroke', '#f59e0b');
+        brainNode.setAttribute('fill', 'rgba(245, 158, 11, 0.35)');
+        scanStatusCode.textContent = 'DEPENDENCY // WARNING';
+        scanStatusCode.className = 'text-amber-600 dark:text-amber-400 font-bold';
+        diagBox.className = 'p-4 rounded border border-amber-600/40 bg-amber-950/15 transition-colors duration-300';
+        diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400';
+        diagBadge.textContent = 'STAGE 1: 기륜의존증(機輪依存症) 구간';
+        diagRisk.textContent = '해체 거부감: 극심함';
+        diagQuote.textContent = '"단 하나의 기륜을 설치한 사람이라도 그것을 한 번 사용했다면 기륜의존증에 시달리게 될 수 있다."';
+        diagDesc.textContent = '기륜 제거 시도 시 마취에서 깨어날 수준의 고통과 극심한 불안감이 발생하며, 제거 후에도 환각과 환청에 시달릴 수 있습니다.';
+        waveHzLabel.textContent = 'ADAPTATION STRESS // 28Hz';
+      } else if (currentGirunCount < 60) {
+        nervousSystem.setAttribute('stroke', '#ef4444');
+        brainNode.setAttribute('fill', 'rgba(239, 68, 68, 0.5)');
+        scanStatusCode.textContent = 'CRITICAL // GIRUN PSYCHOSIS';
+        scanStatusCode.className = 'text-red-600 dark:text-red-500 font-bold animate-pulse';
+        diagBox.className = 'p-4 rounded border border-red-600/60 bg-red-950/25 transition-colors duration-300';
+        diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-red-700 dark:text-red-400';
+        diagBadge.textContent = 'STAGE 2: 기륜광증(機輪狂症) 위험 구간 (약 90% 발병)';
+        diagRisk.textContent = '광증 발현 위험도: ~90%';
+        diagQuote.textContent = '"이제부터 당신은 외줄타기를 하게 될 거다."';
+        diagDesc.textContent = '메스꺼움, 사지 떨림, 신체에 대한 극심한 역겨움 이후 질투·분노·증오만이 남아 타인의 육체를 찢고 결합하려 들며 끊임없이 비명을 지릅니다.';
+        waveHzLabel.textContent = 'NEURAL REJECTION OVERLOAD // 94Hz';
+      } else {
+        nervousSystem.setAttribute('stroke', '#f59e0b');
+        brainNode.setAttribute('fill', 'rgba(245, 158, 11, 0.55)');
+        scanStatusCode.textContent = 'EXTREME OUTLIER // 60 UNITS';
+        scanStatusCode.className = 'text-amber-500 font-bold';
+        diagBox.className = 'p-4 rounded border border-amber-500/60 bg-amber-950/20 transition-colors duration-300';
+        diagBadge.className = 'font-mono text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300';
+        diagBadge.textContent = 'STAGE 3: 극소수 적응 사례 (60개 한계치)';
+        diagRisk.textContent = '생존 확률: 극히 희박';
+        diagQuote.textContent = '"60개를 설치하고도 정상적인 생활을 유지하는 사람도 존재한다고 한다. 말 그대로 극히 특별한 사례다."';
+        diagDesc.textContent = '관찰학자 베라 반스의 견해: 그들이 정말로 기륜을 이겨 낸 것인지, 아니면 아직 기륜광증이 발현하지 않았을 뿐인지 알 수 없습니다.';
+        waveHzLabel.textContent = 'HIGH LOAD EQUILIBRIUM // 60Hz';
+      }
+    }
+
+    slider.addEventListener('input', (e) => {
+      currentPreset = 'manual';
+      updateSimulator(e.target.value);
+    });
+
+    const canvas = document.getElementById('neural-wave-canvas');
+    const ctx = canvas.getContext('2d');
+    let wavePhase = 0;
+
+    function resizeWaveCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(200, rect.width - 24);
+      canvas.height = 64;
+    }
+    window.addEventListener('resize', resizeWaveCanvas);
+
+    function drawNeuralWave() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      let strokeColor = '#10b981';
+      let amplitude = 6;
+      let frequency = 0.04;
+      let chaos = 0;
+
+      if (currentPreset === 'variant1pct') {
+        strokeColor = '#06b6d4';
+        amplitude = 18;
+        frequency = 0.08;
+        chaos = 0;
+      } else if (currentPreset === 'combat12') {
+        strokeColor = '#38bdf8';
+        amplitude = 10;
+        frequency = 0.05;
+        chaos = 1;
+      } else if (currentGirunCount >= 20 && currentGirunCount < 60) {
+        strokeColor = '#ef4444';
+        amplitude = 22;
+        frequency = 0.14;
+        chaos = 9;
+      } else if (currentGirunCount > 0) {
+        strokeColor = '#f59e0b';
+        amplitude = 12 + (currentGirunCount * 0.15);
+        frequency = 0.06 + (currentGirunCount * 0.001);
+        chaos = currentGirunCount * 0.12;
+      }
+
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let x = 0; x < w; x++) {
+        const noise = chaos > 0 ? (Math.random() - 0.5) * chaos : 0;
+        const y = (h / 2) + Math.sin(x * frequency + wavePhase) * amplitude + noise;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      wavePhase += (currentGirunCount >= 20 && currentPreset !== 'variant1pct') ? 0.25 : 0.09;
+      requestAnimationFrame(drawNeuralWave);
+    }
+
+    window.addEventListener('load', () => {
+      resizeWaveCanvas();
+      updateSimulator(0);
+      drawNeuralWave();
+    });
+  </script>
+</body>
+</html>
